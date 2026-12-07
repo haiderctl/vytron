@@ -1,0 +1,14 @@
+# Compiled programs and build output
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+build/
+Debug/
+Release/
+x64/
+.vs/
+
+# Receipts are created while using the program
+data/receipts/

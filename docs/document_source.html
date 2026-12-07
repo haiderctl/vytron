@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vytron Fitness - Gym Membership Manager - Project Document</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #1f2933; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { color: #0b3c5d; margin: 0; }
+  h2 { font-size: 17pt; padding-bottom: 6px; border-bottom: 3px solid #f39c12; margin: 0 0 14px; }
+  h3 { font-size: 12.5pt; margin: 18px 0 8px; color: #12627f; }
+  p { margin: 0 0 10px; text-align: justify; }
+  .page { page-break-after: auto; margin-bottom: 22px; }
+  .page.brk { page-break-after: always; margin-bottom: 0; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  table.t, pre, .box, .card, .plans, .flow, .split, ol, ul { break-inside: avoid; page-break-inside: avoid; }
+  table.t tr { break-inside: avoid; }
+  .section-no { color: #f39c12; margin-right: 8px; }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between;
+           background: linear-gradient(160deg, #0b3c5d 0%, #12627f 55%, #1d8a99 100%); color: #fff;
+           padding: 28mm 18mm; border-radius: 6px; }
+  .cover .tag { letter-spacing: 4px; font-size: 10pt; text-transform: uppercase; color: #ffd38a; }
+  .cover h1 { color: #fff; font-size: 38pt; line-height: 1.1; margin: 14px 0 8px; letter-spacing: 1px; }
+  .cover .sub { font-size: 16pt; color: #d7eef3; }
+  .cover .bar { width: 90px; height: 6px; background: #f39c12; border-radius: 3px; margin: 22px 0; }
+  .cover table { color: #fff; border-collapse: collapse; font-size: 11.5pt; }
+  .cover td { padding: 7px 14px 7px 0; }
+  .cover td.blank { border-bottom: 1px solid rgba(255,255,255,0.6); width: 260px; }
+  .cover .foot { font-size: 10pt; color: #bfe3ea; }
+
+  /* Boxes */
+  .box { border-left: 5px solid #12627f; background: #eef6f8; padding: 10px 14px; border-radius: 4px; margin: 10px 0 14px; }
+  .box.orange { border-color: #f39c12; background: #fff6e8; }
+  .box.green { border-color: #27ae60; background: #eaf7ef; }
+  .box b { color: #0b3c5d; }
+
+  /* Tables */
+  table.t { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9.8pt; }
+  table.t th { background: #0b3c5d; color: #fff; text-align: left; padding: 7px 9px; font-weight: 600; }
+  table.t td { padding: 6px 9px; border-bottom: 1px solid #dde5ea; vertical-align: top; }
+  table.t tr:nth-child(even) td { background: #f6f9fb; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; background: #eef1f4; padding: 1px 5px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #0f1f2b; color: #d6e9f2; padding: 10px 12px; border-radius: 5px; line-height: 1.45; margin: 6px 0 14px; white-space: pre-wrap; }
+
+  /* Feature cards */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .card { border: 1px solid #d5e2e8; border-top: 4px solid #12627f; border-radius: 5px; padding: 9px 12px; break-inside: avoid; }
+  .card.member { border-top-color: #f39c12; }
+  .card h4 { margin: 0 0 4px; color: #0b3c5d; font-size: 10.8pt; }
+  .card p { margin: 0; text-align: left; font-size: 9.8pt; }
+  ul { margin: 4px 0 12px 0; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+
+  /* Plans */
+  .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 14px; }
+  .plan { border-radius: 6px; padding: 10px; color: #fff; break-inside: avoid; }
+  .plan h4 { margin: 0; font-size: 12pt; }
+  .plan .price { font-size: 15pt; font-weight: 700; margin: 4px 0 6px; }
+  .plan ul { padding-left: 16px; margin: 0; font-size: 8.8pt; }
+  .p1 { background: #5d6d7e; } .p2 { background: #12627f; } .p3 { background: #8e44ad; } .p4 { background: #c0392b; }
+
+  /* TOC */
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; border-bottom: 1px dotted #b8c7cf; padding: 7px 0; font-size: 11pt; }
+  .toc li span.n { width: 34px; color: #f39c12; font-weight: 700; }
+
+  /* Flow diagram */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 6px 0 12px; }
+  .node { border: 2px solid #12627f; background: #eef6f8; border-radius: 6px; padding: 6px 14px; font-weight: 600; color: #0b3c5d; font-size: 9.8pt; text-align: center; }
+  .node.start { background: #0b3c5d; color: #fff; }
+  .arrow { color: #12627f; font-size: 14pt; line-height: 1; margin: 2px 0; }
+  .split { display: flex; gap: 18px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; align-items: center; }
+  .small { font-size: 8.6pt; font-weight: 400; color: #34495e; }
+  .footer-note { font-size: 9pt; color: #6b7c88; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="page brk">
+  <div class="cover">
+    <div>
+      <div class="tag">Programming Fundamentals Project</div>
+      <h1>Vytron Fitness</h1>
+      <div class="sub">Gym Membership Manager</div>
+      <div class="bar"></div>
+      <div style="font-size:12pt; color:#e8f5f8; max-width:150mm;">
+        A console application in C++ that manages gym members, membership plans,
+        bills, payments, due dates and daily check-in and check-out, with all data
+        kept in text files.
+      </div>
+    </div>
+    <table>
+      <tr><td>Student Name</td><td class="blank">&nbsp;</td></tr>
+      <tr><td>Roll Number</td><td class="blank">&nbsp;</td></tr>
+      <tr><td>Course</td><td class="blank">Programming Fundamentals</td></tr>
+      <tr><td>Submitted To</td><td class="blank">&nbsp;</td></tr>
+      <tr><td>Date</td><td class="blank">&nbsp;</td></tr>
+    </table>
+    <div class="foot">Language: C++ &nbsp;|&nbsp; Runs in: Visual Studio and Dev C++ &nbsp;|&nbsp; Platform: Windows</div>
+  </div>
+</div>
+
+<!-- ======================= CONTENTS ======================= -->
+<div class="page brk">
+  <h2>Table of Contents</h2>
+  <ul class="toc">
+    <li><span class="n">1</span>Introduction</li>
+    <li><span class="n">2</span>Problem Statement</li>
+    <li><span class="n">3</span>Project Objectives</li>
+    <li><span class="n">4</span>Who Uses the System</li>
+    <li><span class="n">5</span>Features for Admins</li>
+    <li><span class="n">6</span>Features for Members</li>
+    <li><span class="n">7</span>Membership Plans and Prices</li>
+    <li><span class="n">8</span>Billing, Due Dates and Late Fee Rules</li>
+    <li><span class="n">9</span>Check In and Check Out</li>
+    <li><span class="n">10</span>Error Handling and Input Checks</li>
+    <li><span class="n">11</span>How the Data Is Saved</li>
+    <li><span class="n">12</span>Program Flow</li>
+    <li><span class="n">13</span>Technical Concepts Used</li>
+    <li><span class="n">14</span>Structure of the Code</li>
+    <li><span class="n">15</span>Limits and Future Improvements</li>
+    <li><span class="n">16</span>Conclusion</li>
+  </ul>
+</div>
+
+<!-- ======================= 1, 2, 3 ======================= -->
+<div class="page">
+  <h2><span class="section-no">1</span>Introduction</h2>
+  <p>
+    Vytron Fitness is a gym. Like most small gyms, it has many members, a few
+    membership plans and a front desk where people come in and go out all day.
+    The <b>Gym Membership Manager</b> is a computer program that helps the gym
+    staff and the members with all of this. It runs in a simple text window
+    (console), uses colors and clean tables so it is easy to read, and saves
+    everything in files so nothing is lost when the program is closed.
+  </p>
+  <p>
+    There are two kinds of accounts. <b>Admins</b> (gym staff) manage members,
+    plans, bills and attendance. <b>Members</b> log in to see their own
+    membership, bills and gym visits, pay their bills and check in or out.
+  </p>
+
+  <h2 style="margin-top:22px;"><span class="section-no">2</span>Problem Statement</h2>
+  <p>
+    Many gyms still keep records in registers or loose papers. This causes
+    common problems:
+  </p>
+  <ul>
+    <li>Staff forget whose fee is due, so payments are collected late or not at all.</li>
+    <li>People whose membership has ended keep using the gym because nobody checks.</li>
+    <li>Finding one member's phone number or payment history takes a long time.</li>
+    <li>The same person can be registered twice with different details.</li>
+    <li>There is no clear record of who came to the gym, when they came and how long they stayed.</li>
+    <li>Members cannot see what their plan includes or how much they have paid.</li>
+  </ul>
+  <div class="box orange">
+    <b>In short:</b> the gym needs one simple system that keeps member records,
+    creates bills, reminds about due dates, stops unpaid or expired members at the
+    door, and records every visit.
+  </div>
+
+  <h2 style="margin-top:22px;"><span class="section-no">3</span>Project Objectives</h2>
+  <ul>
+    <li>Give admins and members separate, password protected logins.</li>
+    <li>Let admins create, edit, delete, search and view members by ID.</li>
+    <li>Keep email, phone number and CNIC unique for every member.</li>
+    <li>Offer membership plans with prices, features and discounts for longer durations, which admins can change.</li>
+    <li>Create a bill for every new membership or renewal, record payments and save receipts.</li>
+    <li>Track due dates, add a late fee to unpaid bills and block check-in for unpaid or expired members.</li>
+    <li>Record check-in and check-out times and show who is in the gym right now.</li>
+    <li>Save all data in text files and load it again when the program starts.</li>
+    <li>Never crash on wrong input, and always show a clear message instead.</li>
+    <li>Use only the basic topics of Programming Fundamentals (no classes, no pointers, no 2D arrays).</li>
+  </ul>
+</div>
+
+<!-- ======================= 4, 5 ======================= -->
+<div class="page">
+  <h2><span class="section-no">4</span>Who Uses the System</h2>
+  <table class="t">
+    <tr><th style="width:22%">User</th><th>What they can do</th><th style="width:28%">How they log in</th></tr>
+    <tr><td><b>Admin</b> (gym staff)</td><td>Everything: members, plans, prices, bills, payments, attendance, due date reports and admin accounts.</td><td>Username and password</td></tr>
+    <tr><td><b>Member</b></td><td>See own profile, membership, plan features, bills and visits. Pay bills, renew, check in and out, change password.</td><td>Member ID or email, and password</td></tr>
+  </table>
+  <div class="box">
+    After <b>3 wrong login attempts</b> the program goes back to the main menu.
+    Members cannot see or change anybody else's data.
+  </div>
+
+  <h2 style="margin-top:20px;"><span class="section-no">5</span>Features for Admins</h2>
+  <div class="grid">
+    <div class="card"><h4>Dashboard</h4><p>One screen with total, active, expired and blocked members, people in the gym now, today's check-ins, money collected this month, unpaid bills and members per plan (with a small bar chart).</p></div>
+    <div class="card"><h4>Register New Member</h4><p>Takes name, gender, CNIC, phone, email and password, then the plan and duration. Every field is checked. The first bill is created and can be paid on the spot.</p></div>
+    <div class="card"><h4>View All Members</h4><p>A neat table with ID, name, phone, plan, due date and a colored status (ACTIVE, EXPIRED, BLOCKED). Long lists are shown 15 rows at a time.</p></div>
+    <div class="card"><h4>Search Members</h4><p>Type any part of a name, CNIC, phone or email. Capital and small letters do not matter.</p></div>
+    <div class="card"><h4>View Member by ID</h4><p>Full profile, membership details, what the plan includes, all bills with totals and full attendance history.</p></div>
+    <div class="card"><h4>Edit Member</h4><p>Change name, gender, CNIC, phone, email or reset the password. The new value is checked and duplicates are refused.</p></div>
+    <div class="card"><h4>Delete Member</h4><p>Shows a summary and warns about unpaid bills. The admin must type DELETE to confirm. The member's bills and visits are removed too.</p></div>
+    <div class="card"><h4>Membership Plans</h4><p>View plans and features, change a plan's price, edit its features, add a new plan, and renew or change any member's plan.</p></div>
+    <div class="card"><h4>Billing</h4><p>All, paid, unpaid and overdue bill lists, bills of one member, full bill view, record a payment (cash, card or online), save a receipt file, revenue summary and late fee setting.</p></div>
+    <div class="card"><h4>Attendance</h4><p>Check a member in or out, see who is in the gym now, see the log for any date and the visit history of any member.</p></div>
+    <div class="card"><h4>Due Dates and Alerts</h4><p>Memberships ending in the next 7 days, expired memberships, overdue bills with days late, and all members sorted by due date.</p></div>
+    <div class="card"><h4>Admin Settings</h4><p>Change own password, add another admin and view the list of admin accounts.</p></div>
+  </div>
+</div>
+
+<!-- ======================= 6, 7 ======================= -->
+<div class="page">
+  <h2><span class="section-no">6</span>Features for Members</h2>
+  <div class="grid">
+    <div class="card member"><h4>Home Screen</h4><p>Shows the member's plan, due date, days left and status, and warns about any unpaid or overdue bill.</p></div>
+    <div class="card member"><h4>My Profile</h4><p>Member ID, name, gender, CNIC, phone, email and joining date.</p></div>
+    <div class="card member"><h4>My Membership</h4><p>Current plan, monthly price, duration, start date, due date, status and the full list of what the plan includes.</p></div>
+    <div class="card member"><h4>My Bills</h4><p>All previous and current bills with status and totals. Any bill can be opened in full and saved as a text receipt.</p></div>
+    <div class="card member"><h4>Pay a Bill</h4><p>Shows unpaid bills. The member picks one and pays by card or online transfer.</p></div>
+    <div class="card member"><h4>Renew or Change Plan</h4><p>Pick a plan and duration, see the price after discount and the new dates, then confirm to create the bill.</p></div>
+    <div class="card member"><h4>Check In / Check Out</h4><p>One button that checks in if outside, or checks out if inside, and shows the time spent.</p></div>
+    <div class="card member"><h4>My Attendance</h4><p>Every visit with date, check-in, check-out and time spent, plus visits this month and average time.</p></div>
+    <div class="card member"><h4>Change Password</h4><p>Asks for the old password first and the new one twice.</p></div>
+    <div class="card member"><h4>View All Plans</h4><p>See every plan, its features and its price for 1, 3, 6 and 12 months.</p></div>
+  </div>
+
+  <h2 style="margin-top:18px;"><span class="section-no">7</span>Membership Plans and Prices</h2>
+  <div class="plans">
+    <div class="plan p1"><h4>Basic</h4><div class="price">Rs. 3,000</div><ul><li>Gym floor and weights</li><li>Locker room and showers</li><li>Free fitness assessment</li></ul></div>
+    <div class="plan p2"><h4>Standard</h4><div class="price">Rs. 5,000</div><ul><li>Everything in Basic</li><li>Cardio zone</li><li>Personal locker</li><li>2 group classes per week</li></ul></div>
+    <div class="plan p3"><h4>Premium</h4><div class="price">Rs. 8,000</div><ul><li>Everything in Standard</li><li>Trainer 2 days a week</li><li>Steam and sauna</li><li>Unlimited group classes</li></ul></div>
+    <div class="plan p4"><h4>VIP</h4><div class="price">Rs. 12,000</div><ul><li>Everything in Premium</li><li>Trainer every day</li><li>Monthly diet plan</li><li>Free protein shake</li><li>Reserved parking</li></ul></div>
+  </div>
+  <p>Prices are per month. Longer memberships get a discount:</p>
+  <table class="t">
+    <tr><th>Duration</th><th>Discount</th><th>Basic</th><th>Standard</th><th>Premium</th><th>VIP</th></tr>
+    <tr><td>1 month</td><td>0%</td><td>Rs. 3,000</td><td>Rs. 5,000</td><td>Rs. 8,000</td><td>Rs. 12,000</td></tr>
+    <tr><td>3 months</td><td>5%</td><td>Rs. 8,550</td><td>Rs. 14,250</td><td>Rs. 22,800</td><td>Rs. 34,200</td></tr>
+    <tr><td>6 months</td><td>10%</td><td>Rs. 16,200</td><td>Rs. 27,000</td><td>Rs. 43,200</td><td>Rs. 64,800</td></tr>
+    <tr><td>12 months</td><td>15%</td><td>Rs. 30,600</td><td>Rs. 51,000</td><td>Rs. 81,600</td><td>Rs. 122,400</td></tr>
+  </table>
+  <p class="footer-note">Admins can change prices, edit features and add new plans at any time. A new price is used for new bills only. Old bills stay the same.</p>
+</div>
+
+<!-- ======================= 8, 9 ======================= -->
+<div class="page">
+  <h2><span class="section-no">8</span>Billing, Due Dates and Late Fee Rules</h2>
+  <ul>
+    <li>A <b>bill</b> is created every time a member joins or renews. It shows the monthly fee, number of months, discount, late fee and total.</li>
+    <li>Every bill must be paid within <b>7 days</b> of being issued. This date is the bill's <b>due date</b>.</li>
+    <li>If a bill is not paid by its due date it becomes <b>OVERDUE</b>. A <b>late fee</b> (Rs. 500 by default, changeable by admins) is added once, and the member is <b>BLOCKED</b> from checking in until the bill is paid.</li>
+    <li>The <b>membership due date</b> is the day the current membership ends. After that day the membership is <b>EXPIRED</b> and check-in is blocked until the member renews.</li>
+    <li>A member cannot renew while an older bill is still unpaid.</li>
+    <li>Renewing the <b>same plan</b> starts the new period when the current one ends, so no days are lost. Changing to a <b>different plan</b> starts the new plan from today.</li>
+    <li>Payments are recorded with the date and method (Cash, Card or Online). Every bill can be saved as a receipt in <code>data/receipts/Bill_&lt;number&gt;.txt</code>.</li>
+  </ul>
+  <table class="t">
+    <tr><th style="width:18%">Status</th><th>Meaning</th><th style="width:24%">Can check in?</th></tr>
+    <tr><td style="color:#27ae60;font-weight:700">ACTIVE</td><td>Membership is running and there is no overdue bill.</td><td>Yes</td></tr>
+    <tr><td style="color:#c0392b;font-weight:700">EXPIRED</td><td>The membership end date has passed.</td><td>No, renew first</td></tr>
+    <tr><td style="color:#c0392b;font-weight:700">BLOCKED</td><td>A bill was not paid by its due date.</td><td>No, pay the bill first</td></tr>
+  </table>
+
+  <h2 style="margin-top:20px;"><span class="section-no">9</span>Check In and Check Out</h2>
+  <ul>
+    <li>Both the member (from their own login) and an admin (at the front desk) can check a member in or out.</li>
+    <li>The program saves the date and the exact time from the computer clock.</li>
+    <li>A member who is already inside cannot check in again, and a member who is not inside cannot check out.</li>
+    <li>On check-out, the program shows the time spent in the gym, for example <code>1h 25m</code>.</li>
+    <li>If someone forgets to check out, the visit is closed at 23:59 the next time the program runs.</li>
+    <li>If the membership ends within 7 days, a reminder is shown at check-in.</li>
+  </ul>
+</div>
+
+<!-- ======================= 10, 11 ======================= -->
+<div class="page">
+  <h2><span class="section-no">10</span>Error Handling and Input Checks</h2>
+  <p>The program checks everything the user types before using it. A wrong entry shows a red message and asks again. It never crashes or gets stuck.</p>
+  <table class="t">
+    <tr><th style="width:20%">Field</th><th style="width:44%">Rule</th><th>Example of valid input</th></tr>
+    <tr><td>Name</td><td>3 to 40 characters, letters, spaces and dots only. Saved with capital first letters.</td><td><code>ahmed raza</code> becomes <code>Ahmed Raza</code></td></tr>
+    <tr><td>CNIC</td><td>13 digits in the format 12345-1234567-1. Must be unique.</td><td><code>35202-1234567-1</code></td></tr>
+    <tr><td>Phone</td><td>11 digits starting with 03. Must be unique.</td><td><code>03001234567</code></td></tr>
+    <tr><td>Email</td><td>One @ sign, a dot after it, no spaces. Saved in small letters. Must be unique.</td><td><code>ali.khan@gmail.com</code></td></tr>
+    <tr><td>Password</td><td>6 to 20 characters, at least one letter and one digit, no spaces.</td><td><code>gym2026</code></td></tr>
+    <tr><td>Menu choice</td><td>Must be a number shown on the menu. Letters or other numbers are refused.</td><td><code>3</code></td></tr>
+    <tr><td>Date</td><td>Typed as DD-MM-YYYY and must be a real date. Pressing Enter means today.</td><td><code>05-12-2026</code></td></tr>
+    <tr><td>Money</td><td>Prices 500 to 100,000. Late fee 0 to 5,000.</td><td><code>6000</code></td></tr>
+  </table>
+  <div class="box green">
+    <b>Other safety measures</b>
+    <ul style="margin-bottom:0">
+      <li>All input is read as a full line, so typing letters where a number is expected cannot break the input.</li>
+      <li>Typing <code>0</code> cancels a form at any step, and nothing is changed.</li>
+      <li>Deleting a member needs the word DELETE typed in capitals.</li>
+      <li>Before adding anything, the program checks the array has free space (for example at most 500 members).</li>
+      <li>Every file is checked after opening. If saving fails, a clear message is shown.</li>
+      <li>Damaged lines in a data file are skipped with a warning instead of crashing the program.</li>
+      <li>If a data file is missing, the program creates it with safe default values (default admin, default plans).</li>
+      <li>No memory is created or freed by hand (no <code>new</code> or <code>delete</code>), so nothing can leak. Every file is closed after use.</li>
+    </ul>
+  </div>
+
+  <h2 style="margin-top:18px;"><span class="section-no">11</span>How the Data Is Saved</h2>
+  <p>All data is kept in plain text files inside a folder called <code>data</code>. Each line is one record and the fields are separated by a <code>|</code> sign. The first line of each file names the columns. Data is saved straight after every change.</p>
+  <table class="t">
+    <tr><th style="width:22%">File</th><th>What it stores</th></tr>
+    <tr><td><code>admins.txt</code></td><td>username, password, full name</td></tr>
+    <tr><td><code>members.txt</code></td><td>ID, name, gender, CNIC, phone, email, password, plan, months, start date, due date, joining date</td></tr>
+    <tr><td><code>plans.txt</code></td><td>plan ID, name, monthly price, features (separated by ;)</td></tr>
+    <tr><td><code>bills.txt</code></td><td>bill no, member ID, plan, months, amount, discount, late fee, total, issue date, due date, status, paid date, method</td></tr>
+    <tr><td><code>attendance.txt</code></td><td>record no, member ID, date, check-in time, check-out time</td></tr>
+    <tr><td><code>settings.txt</code></td><td>late fee amount</td></tr>
+    <tr><td><code>receipts/</code></td><td>one text receipt per saved bill</td></tr>
+  </table>
+  <pre># id|name|gender|cnic|phone|email|password|planId|months|startDate|expiryDate|joinDate
+1001|Ahmed Raza|Male|42101-2562860-7|03013363333|ahmed.raza@gmail.com|ahmed123|3|1|2026-12-05|2027-01-05|2026-11-05</pre>
+</div>
+
+<!-- ======================= 12 ======================= -->
+<div class="page">
+  <h2><span class="section-no">12</span>Program Flow</h2>
+  <div class="flow">
+    <div class="node start">Program starts: load all files, apply late fees, close old visits</div>
+    <div class="arrow">&#9660;</div>
+    <div class="node">Main Menu<br><span class="small">1 Admin Login &nbsp; 2 Member Login &nbsp; 3 About &nbsp; 0 Exit</span></div>
+    <div class="arrow">&#9660;</div>
+    <div class="split">
+      <div class="col">
+        <div class="node">Admin Panel</div>
+        <div class="arrow">&#9660;</div>
+        <div class="node small" style="text-align:left; font-weight:400">
+          1 Dashboard<br>2 Member Management<br>3 Membership Plans<br>4 Billing<br>
+          5 Attendance<br>6 Due Dates and Alerts<br>7 Admin Settings<br>0 Logout
+        </div>
+      </div>
+      <div class="col">
+        <div class="node">Member Panel</div>
+        <div class="arrow">&#9660;</div>
+        <div class="node small" style="text-align:left; font-weight:400">
+          1 My Profile<br>2 My Membership<br>3 My Bills<br>4 Pay a Bill<br>5 Renew / Change Plan<br>
+          6 Check In / Check Out<br>7 My Attendance<br>8 Change Password<br>9 View All Plans<br>0 Logout
+        </div>
+      </div>
+    </div>
+    <div class="arrow">&#9660;</div>
+    <div class="node start">Every change is saved to its file immediately</div>
+  </div>
+  <h3>Example: what happens when a member checks in</h3>
+  <ol>
+    <li>Is the member already inside? If yes, show an error.</li>
+    <li>Does the member have an overdue bill? If yes, show the bill and refuse.</li>
+    <li>Has the membership ended? If yes, ask the member to renew and refuse.</li>
+    <li>Otherwise, save a new visit with today's date and the current time, and show a welcome message.</li>
+  </ol>
+  <h3>What the screen looks like</h3>
+  <pre>==========================================================================================
+                              V Y T R O N    F I T N E S S
+                                 Gym Membership Manager
+==========================================================================================
+  >> Admin Panel                                                      Today: 08-Dec-2026
+------------------------------------------------------------------------------------------
+
+  Welcome, Head Admin (admin)
+  Members: 25   |   In gym now: 0   |   Overdue bills: 3
+
+    [1] Dashboard
+    [2] Member Management
+    [3] Membership Plans
+    [4] Billing
+    [5] Attendance (Check In / Check Out)
+    [6] Due Dates and Alerts
+    [7] Admin Settings
+    [0] Logout
+
+  Enter your choice: _</pre>
+</div>
+
+<!-- ======================= 13 ======================= -->
+<div class="page">
+  <h2><span class="section-no">13</span>Technical Concepts Used</h2>
+  <p>This section explains the C++ topics used in the project and where each one is used. The project uses only Programming Fundamentals topics. It does <b>not</b> use classes, objects, structures, pointers, vectors, lists, 2D arrays or <code>new</code>/<code>delete</code>.</p>
+
+  <h3>13.1 Libraries (header files)</h3>
+  <table class="t">
+    <tr><th style="width:20%">Library</th><th style="width:40%">What it gives</th><th>Where it is used</th></tr>
+    <tr><td><code>&lt;iostream&gt;</code></td><td><code>cin</code>, <code>cout</code>, <code>getline</code></td><td>All screens and all keyboard input</td></tr>
+    <tr><td><code>&lt;iomanip&gt;</code></td><td><code>setw</code>, <code>left</code>, <code>right</code></td><td>Lining up every table, menu, label and receipt in neat columns</td></tr>
+    <tr><td><code>&lt;fstream&gt;</code></td><td><code>ifstream</code>, <code>ofstream</code></td><td>Reading and writing all files in the <code>data</code> folder and receipts</td></tr>
+    <tr><td><code>&lt;string&gt;</code></td><td>The <code>string</code> type and its functions</td><td>Names, emails, dates, file lines, searching</td></tr>
+    <tr><td><code>&lt;cstdlib&gt;</code></td><td><code>system("cls")</code>, <code>exit()</code></td><td>Clearing the screen before every menu, closing safely if input ends</td></tr>
+    <tr><td><code>&lt;ctime&gt;</code></td><td><code>time()</code>, <code>localtime()</code></td><td>Reading today's date and the current time for bills, due dates and check-ins</td></tr>
+    <tr><td><code>&lt;windows.h&gt;</code></td><td><code>SetConsoleTextAttribute</code>, <code>CreateDirectoryA</code>, <code>SetConsoleTitleA</code></td><td>Colored text, creating the data folders, window title</td></tr>
+  </table>
+
+  <h3>13.2 Variables, constants and data types</h3>
+  <p><code>int</code> for IDs, prices and counts, <code>string</code> for text, <code>bool</code> for yes/no results and <code>char</code> for single characters. Fixed values such as the maximum number of members, the grace period (7 days) and the file names are written once as <code>const</code> at the top, so they are easy to change.</p>
+
+  <h3>13.3 Conditional statements</h3>
+  <p><code>if</code>, <code>else if</code> and <code>else</code> make all decisions: checking login details, checking input, deciding a member's status (ACTIVE, EXPIRED or BLOCKED) and whether check-in is allowed. <code>switch</code> handles menu choices. The <code>? :</code> operator picks short text, for example "month" or "months".</p>
+
+  <h3>13.4 Loops</h3>
+  <ul>
+    <li><code>while (true)</code> keeps each menu running until the user picks Back or Logout, and keeps asking until input is valid.</li>
+    <li><code>for</code> loops go through the arrays to search, count, total up money and print tables.</li>
+    <li>Nested <code>for</code> loops do the bubble sort (members by due date) and the revenue by plan.</li>
+    <li><code>break</code> and <code>continue</code> stop long lists early or skip rows that do not match a filter.</li>
+  </ul>
+
+  <h3>13.5 Arrays (one dimensional, parallel arrays)</h3>
+  <p>Each kind of record uses several 1D arrays that share the same index. For example, member number <code>i</code> is stored in <code>memId[i]</code>, <code>memName[i]</code>, <code>memPhone[i]</code>, <code>memEmail[i]</code> and so on. The same idea is used for admins, plans, bills and attendance. A counter (for example <code>memberCount</code>) remembers how many places are filled.</p>
+  <ul>
+    <li><b>Adding</b> puts the new record at position <code>count</code> and adds 1 to the counter.</li>
+    <li><b>Deleting</b> moves every record after it one place to the left.</li>
+    <li><b>Searching</b> is a linear search with a <code>for</code> loop.</li>
+    <li><b>Sorting</b> uses bubble sort on an array of positions.</li>
+  </ul>
+</div>
+
+<!-- ======================= 13 cont ======================= -->
+<div class="page">
+  <h3>13.6 Functions</h3>
+  <p>The program is split into more than 170 small functions. Each one does one job, which keeps the code short and easy to follow. Examples:</p>
+  <table class="t">
+    <tr><th style="width:34%">Function</th><th>Job</th></tr>
+    <tr><td><code>readInt(prompt, min, max)</code></td><td>Keeps asking until a valid number in the range is typed</td></tr>
+    <tr><td><code>isValidCnic(cnic)</code></td><td>Returns true if the CNIC has the right format</td></tr>
+    <tr><td><code>findMemberByEmail(email, skip)</code></td><td>Finds a member with the same email (used for uniqueness)</td></tr>
+    <tr><td><code>addMonths(date, months)</code></td><td>Works out a due date, for example 3 months from today</td></tr>
+    <tr><td><code>createBill(member, plan, duration)</code></td><td>Calculates amount, discount and total and stores a new bill</td></tr>
+    <tr><td><code>checkIn(memberIndex)</code></td><td>Applies the check-in rules and saves a visit</td></tr>
+    <tr><td><code>saveMembers()</code> / <code>loadMembers()</code></td><td>Write the member arrays to the file and read them back</td></tr>
+    <tr><td><code>printHeader(title)</code></td><td>Clears the screen and draws the gym banner</td></tr>
+  </table>
+  <p>Functions use <b>parameters</b> to receive values and <b>return values</b> to send results back. Some parameters have arrays passed in (for example <code>splitLine</code> fills an array of parts).</p>
+
+  <h3>13.7 Strings</h3>
+  <ul>
+    <li><code>length()</code>, <code>substr()</code> and <code>find()</code> check CNIC, phone and email formats and pull the year, month and day out of a date.</li>
+    <li>Joining strings with <code>+</code> builds messages, file paths and receipt lines.</li>
+    <li>Own helper functions: <code>trim</code> (remove spaces at the ends), <code>toLowerCase</code>, <code>properName</code>, <code>intToStr</code> and <code>strToInt</code> (safe number conversion), <code>formatMoney</code> (adds commas, for example Rs. 12,000) and <code>splitLine</code> (breaks a file line at each <code>|</code>).</li>
+    <li>Dates are stored as text in the form YYYY-MM-DD, so comparing two date strings also tells which date comes first.</li>
+  </ul>
+
+  <h3>13.8 iomanip (formatted output)</h3>
+  <p><code>setw(n)</code> gives every column a fixed width, and <code>left</code> and <code>right</code> line up text and money. Long names are shortened with "..." so tables never break. Together with <code>string(90, '=')</code> lines and colors, every screen looks tidy.</p>
+  <pre>cout &lt;&lt; "  " &lt;&lt; left &lt;&lt; setw(7) &lt;&lt; memId[m] &lt;&lt; setw(24) &lt;&lt; memName[m]
+     &lt;&lt; setw(14) &lt;&lt; memPhone[m] &lt;&lt; setw(11) &lt;&lt; planName &lt;&lt; endl;</pre>
+
+  <h3>13.9 File handling (fstream)</h3>
+  <ul>
+    <li><code>ifstream</code> opens a file for reading. <code>getline</code> reads it line by line, and every field is checked before it is stored.</li>
+    <li><code>ofstream</code> opens a file for writing. The whole array is written back after every change.</li>
+    <li>The program checks that each file opened (<code>if (!file)</code>) and always calls <code>close()</code>.</li>
+  </ul>
+  <pre>ofstream file(MEMBERS_FILE.c_str());
+if (!file) { showError("Could not save members.txt"); return false; }
+for (int i = 0; i &lt; memberCount; i++)
+    file &lt;&lt; memId[i] &lt;&lt; "|" &lt;&lt; memName[i] &lt;&lt; "|" &lt;&lt; ... &lt;&lt; endl;
+file.close();</pre>
+
+  <h3>13.10 Date and time (ctime)</h3>
+  <p><code>time(0)</code> reads the computer clock and <code>localtime()</code> splits it into year, month, day, hour and minute. Everything else about dates is done with the project's own functions: leap years, days in a month, adding days and months, and counting the days between two dates.</p>
+
+  <h3>13.11 Console screen (windows.h and cstdlib)</h3>
+  <p><code>system("cls")</code> clears the screen whenever a menu option is chosen. <code>SetConsoleTextAttribute</code> prints text in colors: green for success, red for errors, yellow for warnings and cyan for titles.</p>
+</div>
+
+<!-- ======================= 14, 15, 16 ======================= -->
+<div class="page">
+  <h2 style="page-break-before: always; break-before: page;"><span class="section-no">14</span>Structure of the Code</h2>
+  <p>The whole project is <b>one file</b>, <code>VytronGym.cpp</code>. It is divided into clearly marked sections so each feature is easy to find:</p>
+  <table class="t">
+    <tr><th style="width:14%">Section</th><th>Contents</th></tr>
+    <tr><td>1</td><td>Libraries and constants</td></tr>
+    <tr><td>2</td><td>Global data (parallel arrays for admins, plans, members, bills, attendance)</td></tr>
+    <tr><td>3</td><td>String helpers</td></tr>
+    <tr><td>4</td><td>Date and time helpers</td></tr>
+    <tr><td>5</td><td>Screen, color and message helpers</td></tr>
+    <tr><td>6</td><td>Safe input helpers</td></tr>
+    <tr><td>7</td><td>Validation helpers</td></tr>
+    <tr><td>8</td><td>Search and status helpers</td></tr>
+    <tr><td>9</td><td>File handling (load and save)</td></tr>
+    <tr><td>10</td><td>Membership plans</td></tr>
+    <tr><td>11</td><td>Billing</td></tr>
+    <tr><td>12</td><td>Renew / change membership</td></tr>
+    <tr><td>13</td><td>Attendance (check in / check out)</td></tr>
+    <tr><td>14</td><td>Member management (admin)</td></tr>
+    <tr><td>15</td><td>Due dates and alerts</td></tr>
+    <tr><td>16</td><td>Dashboard and admin settings</td></tr>
+    <tr><td>17</td><td>Admin panel menus</td></tr>
+    <tr><td>18</td><td>Member panel menus</td></tr>
+    <tr><td>19</td><td>Login screens and main menu</td></tr>
+    <tr><td>20</td><td><code>main()</code></td></tr>
+  </table>
+  <p>The code is written in standard C++ that works with both Visual Studio and the older compiler that comes with Dev C++.</p>
+
+  <h2 style="margin-top:18px;"><span class="section-no">15</span>Limits and Future Improvements</h2>
+  <ul>
+    <li>Passwords are stored as plain text in the files and are visible while typing. A real system would hide and encrypt them.</li>
+    <li>The program works on Windows only, because of the screen colors and <code>cls</code>.</li>
+    <li>Only one person can use the program at a time.</li>
+    <li>Future ideas: SMS or email reminders before due dates, trainer schedules, a fingerprint or card reader for check-in, and monthly reports saved as files.</li>
+  </ul>
+
+  <h2 style="margin-top:18px;"><span class="section-no">16</span>Conclusion</h2>
+  <p>
+    The Vytron Fitness Gym Membership Manager solves the everyday problems of a
+    gym front desk: keeping member records, collecting fees on time, stopping
+    unpaid or expired members, and knowing who came to the gym and when. It does
+    all of this using only the basic building blocks of programming: variables,
+    conditions, loops, arrays, functions, strings, formatted output and files.
+    The result is a complete, easy to use and safe program that shows how far
+    these basic topics can go.
+  </p>
+</div>
+
+</body>
+</html>

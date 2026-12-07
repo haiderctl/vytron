@@ -1,0 +1,5 @@
+# planId|name|monthlyPrice|features separated by ;
+1|Basic|3000|Gym floor and weights area;Locker room and showers;Free fitness assessment
+2|Standard|5000|Everything in Basic;Cardio zone;Personal locker;2 group classes per week
+3|Premium|8000|Everything in Standard;Personal trainer 2 days per week;Steam and sauna;Unlimited group classes
+4|VIP|12000|Everything in Premium;Personal trainer every day;Monthly diet plan by nutritionist;Free protein shake after workout;Reserved parking
