@@ -32,6 +32,15 @@ vytron/
     └── PLAN.md
 ```
 
+Each data file is written as an aligned table (using `setw`), so it is easy to read in Notepad:
+
+```
+# No.   | Member  | Date       | Check In | Check Out
+#-------+---------+------------+----------+----------
+1       | 1005    | 2026-11-08 | 08:59    | 10:46
+2       | 1021    | 2026-11-08 | 10:22    | 11:13
+```
+
 > **Important:** the program looks for the `data` folder in the folder it is **run from**.
 > If it says "No members found", the `data` folder is not in the right place (see the steps below).
 > If the `data` folder is missing completely, the program still starts with a default admin and

@@ -279,10 +279,10 @@
   <p>The program checks everything the user types before using it. A wrong entry shows a red message and asks again. It never crashes or gets stuck.</p>
   <table class="t">
     <tr><th style="width:20%">Field</th><th style="width:44%">Rule</th><th>Example of valid input</th></tr>
-    <tr><td>Name</td><td>3 to 40 characters, letters, spaces and dots only. Saved with capital first letters.</td><td><code>ahmed raza</code> becomes <code>Ahmed Raza</code></td></tr>
+    <tr><td>Name</td><td>3 to 30 characters, letters, spaces and dots only. Saved with capital first letters.</td><td><code>ahmed raza</code> becomes <code>Ahmed Raza</code></td></tr>
     <tr><td>CNIC</td><td>13 digits in the format 12345-1234567-1. Must be unique.</td><td><code>35202-1234567-1</code></td></tr>
     <tr><td>Phone</td><td>11 digits starting with 03. Must be unique.</td><td><code>03001234567</code></td></tr>
-    <tr><td>Email</td><td>One @ sign, a dot after it, no spaces. Saved in small letters. Must be unique.</td><td><code>ali.khan@gmail.com</code></td></tr>
+    <tr><td>Email</td><td>One @ sign, a dot after it, no spaces, up to 40 characters. Saved in small letters. Must be unique.</td><td><code>ali.khan@gmail.com</code></td></tr>
     <tr><td>Password</td><td>6 to 20 characters, at least one letter and one digit, no spaces.</td><td><code>gym2026</code></td></tr>
     <tr><td>Menu choice</td><td>Must be a number shown on the menu. Letters or other numbers are refused.</td><td><code>3</code></td></tr>
     <tr><td>Date</td><td>Typed as DD-MM-YYYY and must be a real date. Pressing Enter means today.</td><td><code>05-12-2026</code></td></tr>
@@ -303,7 +303,7 @@
   </div>
 
   <h2 style="margin-top:18px;"><span class="section-no">11</span>How the Data Is Saved</h2>
-  <p>All data is kept in plain text files inside a folder called <code>data</code>. Each line is one record and the fields are separated by a <code>|</code> sign. The first line of each file names the columns. Data is saved straight after every change.</p>
+  <p>All data is kept in plain text files inside a folder called <code>data</code>. Each file is written as a neat table using <code>setw</code>: the first line names the columns, a dashed line comes under it, and then each line is one record. Columns are separated by a <code>|</code> sign and every column has a fixed width, so the files are easy to read in Notepad. When the program reads a file it removes the extra spaces, and it skips the title and dashed lines (they start with <code>#</code>). Data is saved straight after every change.</p>
   <table class="t">
     <tr><th style="width:22%">File</th><th>What it stores</th></tr>
     <tr><td><code>admins.txt</code></td><td>username, password, full name</td></tr>
@@ -314,8 +314,13 @@
     <tr><td><code>settings.txt</code></td><td>late fee amount</td></tr>
     <tr><td><code>receipts/</code></td><td>one text receipt per saved bill</td></tr>
   </table>
-  <pre># id|name|gender|cnic|phone|email|password|planId|months|startDate|expiryDate|joinDate
-1001|Ahmed Raza|Male|42101-2562860-7|03013363333|ahmed.raza@gmail.com|ahmed123|3|1|2026-12-05|2027-01-05|2026-11-05</pre>
+  <p>Example: the first lines of <code>attendance.txt</code></p>
+  <pre># No.   | Member  | Date       | Check In | Check Out
+#-------+---------+------------+----------+----------
+1       | 1005    | 2026-11-08 | 08:59    | 10:46
+2       | 1021    | 2026-11-08 | 10:22    | 11:13
+3       | 1017    | 2026-11-08 | 18:46    | 20:12
+4       | 1005    | 2026-11-09 | 08:17    | 09:39</pre>
 </div>
 
 <!-- ======================= 12 ======================= -->
@@ -444,7 +449,7 @@
   </ul>
 
   <h3>13.8 iomanip (formatted output)</h3>
-  <p><code>setw(n)</code> gives every column a fixed width, and <code>left</code> and <code>right</code> line up text and money. Long names are shortened with "..." so tables never break. Together with <code>string(90, '=')</code> lines and colors, every screen looks tidy.</p>
+  <p><code>setw(n)</code> gives every column a fixed width, and <code>left</code> and <code>right</code> line up text and money. Long names are shortened with "..." so tables never break. The same <code>setw</code> idea is used when saving, so every data file is also a lined up table. Together with <code>string(90, '=')</code> lines and colors, every screen looks tidy.</p>
   <pre>cout &lt;&lt; "  " &lt;&lt; left &lt;&lt; setw(7) &lt;&lt; memId[m] &lt;&lt; setw(24) &lt;&lt; memName[m]
      &lt;&lt; setw(14) &lt;&lt; memPhone[m] &lt;&lt; setw(11) &lt;&lt; planName &lt;&lt; endl;</pre>
 

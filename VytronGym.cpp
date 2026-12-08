@@ -746,9 +746,9 @@ string readDate(string prompt) {
 // SECTION 7 : VALIDATION HELPERS
 // ============================================================================
 
-// Letters, spaces and dots only, 3 to 40 characters.
+// Letters, spaces and dots only, 3 to 30 characters.
 bool isValidName(string name) {
-    if (name.length() < 3 || name.length() > 40 || !isLetter(name[0])) {
+    if (name.length() < 3 || name.length() > 30 || !isLetter(name[0])) {
         return false;
     }
     for (int i = 0; i < (int)name.length(); i++) {
@@ -779,7 +779,7 @@ bool isValidPhone(string phone) {
 
 // Simple email check: one @, a dot after it, allowed characters only.
 bool isValidEmail(string email) {
-    if (email.length() < 6 || email.length() > 50) {
+    if (email.length() < 6 || email.length() > 40) {
         return false;
     }
     int atPosition = -1;
@@ -1051,11 +1051,37 @@ string daysLeftText(string expiryDate) {
 // ============================================================================
 // SECTION 9 : FILE HANDLING (LOAD AND SAVE)
 // ----------------------------------------------------------------------------
-// Every file stores one record per line. Fields are separated by '|'.
-// Lines starting with '#' are column titles and are skipped when loading.
+// Every file stores one record per line, written as a neat table with setw():
+//
+//   # ID   | Name                   | Gender  | ...
+//   #------+------------------------+---------+ ...
+//   1001   | Ahmed Raza             | Male    | ...
+//
+// Columns are separated by '|'. When loading, the extra spaces are removed
+// with trim(). Lines starting with '#' (titles and dashed lines) are skipped.
 // Data is saved right after every change, so nothing is lost if the
 // program is closed suddenly.
 // ============================================================================
+
+// Column widths of each data file (used with setw when saving).
+// Each width is at least the longest value the program accepts for that column
+// (name 30, email 40, password 20, username 20), so the columns always line up.
+const int ADMIN_WIDTHS[3]       = {20, 20, 30};
+const int PLAN_WIDTHS[4]        = {6, 12, 13, 40};
+const int MEMBER_WIDTHS[12]     = {6, 30, 7, 15, 11, 40, 20, 7, 6, 10, 10, 10};
+const int BILL_WIDTHS[13]       = {7, 7, 5, 6, 8, 8, 8, 8, 10, 10, 6, 10, 6};
+const int ATTENDANCE_WIDTHS[5]  = {7, 7, 10, 8, 9};
+const int SETTING_WIDTHS[2]     = {9, 5};
+
+// Builds the dashed line written under the column titles, for example
+// "#------+--------+-----". Each '-+-' sits exactly under a ' | '.
+string dashLine(const int widths[], int columns) {
+    string line = "#" + string(widths[0] - 1, '-');
+    for (int i = 1; i < columns; i++) {
+        line += "-+-" + string(widths[i], '-');
+    }
+    return line;
+}
 
 void reportBadLines(string fileName, int badLines) {
     if (badLines > 0) {
@@ -1077,8 +1103,9 @@ bool saveSettings() {
         showError("Could not save " + SETTINGS_FILE + ".");
         return false;
     }
-    file << "# setting|value" << endl;
-    file << "lateFee|" << lateFeeAmount << endl;
+    file << left << setw(SETTING_WIDTHS[0]) << "# Setting" << " | " << "Value" << endl;
+    file << dashLine(SETTING_WIDTHS, 2) << endl;
+    file << left << setw(SETTING_WIDTHS[0]) << "lateFee" << " | " << lateFeeAmount << endl;
     file.close();
     return true;
 }
@@ -1112,9 +1139,12 @@ bool saveAdmins() {
         showError("Could not save " + ADMINS_FILE + ".");
         return false;
     }
-    file << "# username|password|fullName" << endl;
+    file << left << setw(ADMIN_WIDTHS[0]) << "# Username" << " | " << setw(ADMIN_WIDTHS[1])
+         << "Password" << " | " << "Full Name" << endl;
+    file << dashLine(ADMIN_WIDTHS, 3) << endl;
     for (int i = 0; i < adminCount; i++) {
-        file << adminUser[i] << "|" << adminPass[i] << "|" << adminName[i] << endl;
+        file << left << setw(ADMIN_WIDTHS[0]) << adminUser[i] << " | " << setw(ADMIN_WIDTHS[1])
+             << adminPass[i] << " | " << adminName[i] << endl;
     }
     file.close();
     return true;
@@ -1164,10 +1194,14 @@ bool savePlans() {
         showError("Could not save " + PLANS_FILE + ".");
         return false;
     }
-    file << "# planId|name|monthlyPrice|features separated by ;" << endl;
+    file << left << setw(PLAN_WIDTHS[0]) << "# ID" << " | " << setw(PLAN_WIDTHS[1]) << "Name"
+         << " | " << setw(PLAN_WIDTHS[2]) << "Monthly Price" << " | "
+         << "Features (separated by ;)" << endl;
+    file << dashLine(PLAN_WIDTHS, 4) << endl;
     for (int i = 0; i < planCount; i++) {
-        file << planId[i] << "|" << planName[i] << "|" << planPrice[i] << "|" << planFeatures[i]
-             << endl;
+        file << left << setw(PLAN_WIDTHS[0]) << planId[i] << " | " << setw(PLAN_WIDTHS[1])
+             << planName[i] << " | " << setw(PLAN_WIDTHS[2]) << planPrice[i] << " | "
+             << planFeatures[i] << endl;
     }
     file.close();
     return true;
@@ -1232,13 +1266,27 @@ bool saveMembers() {
         showError("Could not save " + MEMBERS_FILE + ".");
         return false;
     }
-    file << "# id|name|gender|cnic|phone|email|password|planId|months|startDate|expiryDate|joinDate"
-         << endl;
+    const string titles[12] = {"# ID", "Name", "Gender", "CNIC", "Phone", "Email", "Password",
+                               "Plan ID", "Months", "Start Date", "Due Date", "Join Date"};
+    file << left;
+    for (int c = 0; c < 11; c++) {
+        file << setw(MEMBER_WIDTHS[c]) << titles[c] << " | ";
+    }
+    file << titles[11] << endl;
+    file << dashLine(MEMBER_WIDTHS, 12) << endl;
     for (int i = 0; i < memberCount; i++) {
-        file << memId[i] << "|" << memName[i] << "|" << memGender[i] << "|" << memCnic[i] << "|"
-             << memPhone[i] << "|" << memEmail[i] << "|" << memPass[i] << "|" << memPlan[i] << "|"
-             << memMonths[i] << "|" << memStart[i] << "|" << memExpiry[i] << "|" << memJoin[i]
-             << endl;
+        file << left << setw(MEMBER_WIDTHS[0]) << memId[i] << " | "
+             << setw(MEMBER_WIDTHS[1]) << memName[i] << " | "
+             << setw(MEMBER_WIDTHS[2]) << memGender[i] << " | "
+             << setw(MEMBER_WIDTHS[3]) << memCnic[i] << " | "
+             << setw(MEMBER_WIDTHS[4]) << memPhone[i] << " | "
+             << setw(MEMBER_WIDTHS[5]) << memEmail[i] << " | "
+             << setw(MEMBER_WIDTHS[6]) << memPass[i] << " | "
+             << setw(MEMBER_WIDTHS[7]) << memPlan[i] << " | "
+             << setw(MEMBER_WIDTHS[8]) << memMonths[i] << " | "
+             << setw(MEMBER_WIDTHS[9]) << memStart[i] << " | "
+             << setw(MEMBER_WIDTHS[10]) << memExpiry[i] << " | "
+             << memJoin[i] << endl;
     }
     file.close();
     return true;
@@ -1301,14 +1349,30 @@ bool saveBills() {
         showError("Could not save " + BILLS_FILE + ".");
         return false;
     }
-    file << "# billNo|memberId|planId|months|amount|discount|lateFee|total|issueDate|dueDate|status"
-            "|paidDate|method"
-         << endl;
+    const string titles[13] = {"# Bill", "Member", "Plan", "Months", "Amount", "Discount",
+                               "Late Fee", "Total", "Issue Date", "Due Date", "Status",
+                               "Paid Date", "Method"};
+    file << left;
+    for (int c = 0; c < 12; c++) {
+        file << setw(BILL_WIDTHS[c]) << titles[c] << " | ";
+    }
+    file << titles[12] << endl;
+    file << dashLine(BILL_WIDTHS, 13) << endl;
     for (int i = 0; i < billCount; i++) {
-        file << billNo[i] << "|" << billMember[i] << "|" << billPlan[i] << "|" << billMonths[i]
-             << "|" << billAmount[i] << "|" << billDiscount[i] << "|" << billLate[i] << "|"
-             << billTotal[i] << "|" << billIssue[i] << "|" << billDue[i] << "|" << billStatus[i]
-             << "|" << billPaidOn[i] << "|" << billMethod[i] << endl;
+        // Money columns (amount, discount, late fee, total) are right aligned.
+        file << left << setw(BILL_WIDTHS[0]) << billNo[i] << " | "
+             << setw(BILL_WIDTHS[1]) << billMember[i] << " | "
+             << setw(BILL_WIDTHS[2]) << billPlan[i] << " | "
+             << setw(BILL_WIDTHS[3]) << billMonths[i] << " | "
+             << right << setw(BILL_WIDTHS[4]) << billAmount[i] << " | "
+             << setw(BILL_WIDTHS[5]) << billDiscount[i] << " | "
+             << setw(BILL_WIDTHS[6]) << billLate[i] << " | "
+             << setw(BILL_WIDTHS[7]) << billTotal[i] << " | "
+             << left << setw(BILL_WIDTHS[8]) << billIssue[i] << " | "
+             << setw(BILL_WIDTHS[9]) << billDue[i] << " | "
+             << setw(BILL_WIDTHS[10]) << billStatus[i] << " | "
+             << setw(BILL_WIDTHS[11]) << billPaidOn[i] << " | "
+             << billMethod[i] << endl;
     }
     file.close();
     return true;
@@ -1369,10 +1433,15 @@ bool saveAttendance() {
         showError("Could not save " + ATTENDANCE_FILE + ".");
         return false;
     }
-    file << "# recordNo|memberId|date|checkIn|checkOut" << endl;
+    file << left << setw(ATTENDANCE_WIDTHS[0]) << "# No." << " | " << setw(ATTENDANCE_WIDTHS[1])
+         << "Member" << " | " << setw(ATTENDANCE_WIDTHS[2]) << "Date" << " | "
+         << setw(ATTENDANCE_WIDTHS[3]) << "Check In" << " | " << "Check Out" << endl;
+    file << dashLine(ATTENDANCE_WIDTHS, 5) << endl;
     for (int i = 0; i < attCount; i++) {
-        file << attNo[i] << "|" << attMember[i] << "|" << attDate[i] << "|" << attIn[i] << "|"
-             << attOut[i] << endl;
+        file << left << setw(ATTENDANCE_WIDTHS[0]) << attNo[i] << " | "
+             << setw(ATTENDANCE_WIDTHS[1]) << attMember[i] << " | "
+             << setw(ATTENDANCE_WIDTHS[2]) << attDate[i] << " | "
+             << setw(ATTENDANCE_WIDTHS[3]) << attIn[i] << " | " << attOut[i] << endl;
     }
     file.close();
     return true;
@@ -2371,7 +2440,7 @@ string inputName(string prompt, bool allowBlank) {
         if (isValidName(value)) {
             return properName(value);
         }
-        showError("Name must be 3 to 40 characters: letters, spaces and dots only.");
+        showError("Name must be 3 to 30 characters: letters, spaces and dots only.");
     }
 }
 
@@ -2436,7 +2505,7 @@ string inputEmail(string prompt, int skipIndex, bool allowBlank) {
             return value;
         }
         if (!isValidEmail(value)) {
-            showError("Please enter a valid email, for example ali.khan@gmail.com");
+            showError("Please enter a valid email (up to 40 characters), for example ali.khan@gmail.com");
             continue;
         }
         int owner = findMemberByEmail(value, skipIndex);

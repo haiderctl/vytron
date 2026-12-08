@@ -1,3 +1,4 @@
-# username|password|fullName
-admin|admin123|Head Admin
-frontdesk|desk1234|Front Desk Officer
+# Username           | Password             | Full Name
+#--------------------+----------------------+-------------------------------
+admin                | admin123             | Head Admin
+frontdesk            | desk1234             | Front Desk Officer

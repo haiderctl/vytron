@@ -1,2 +1,3 @@
-# setting|value
-lateFee|500
+# Setting | Value
+#---------+------
+lateFee   | 500
