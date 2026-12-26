@@ -21,21 +21,31 @@
 
     Runs in       : Visual Studio and Dev C++ on Windows.
 
-    FILE LAYOUT (search for "SECTION" to jump between parts)
+    FILE LAYOUT (search for "PART" or "SECTION" to jump)
+
+    PART 1 : Libraries, data, text, dates, screen and input
       SECTION 1  : Libraries and constants
       SECTION 2  : Global data (parallel arrays)
       SECTION 3  : String helpers
       SECTION 4  : Date and time helpers
       SECTION 5  : Screen, color and message helpers
       SECTION 6  : Safe input helpers
+
+    PART 2 : Validation, searching and file handling
       SECTION 7  : Validation helpers
       SECTION 8  : Search and status helpers
       SECTION 9  : File handling (load and save)
+
+    PART 3 : Plans, billing and renewal
       SECTION 10 : Membership plans
       SECTION 11 : Billing
       SECTION 12 : Renew / change membership
+
+    PART 4 : Attendance and member management
       SECTION 13 : Attendance (check in / check out)
       SECTION 14 : Member management (admin)
+
+    PART 5 : Due dates, dashboard, menus and login
       SECTION 15 : Due dates and alerts
       SECTION 16 : Dashboard and admin settings
       SECTION 17 : Admin panel
@@ -44,6 +54,12 @@
       SECTION 20 : main()
 ================================================================================
 */
+
+// ############################################################################
+// ############################################################################
+//   PART 1 OF 5 : LIBRARIES, DATA, TEXT, DATES, SCREEN AND INPUT
+// ############################################################################
+// ############################################################################
 
 // ============================================================================
 // SECTION 1 : LIBRARIES AND CONSTANTS
@@ -114,6 +130,7 @@ const string MONTH_NAMES[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
 // ============================================================================
 // SECTION 2 : GLOBAL DATA (PARALLEL ARRAYS)
 // ----------------------------------------------------------------------------
+
 // Each record is spread across several arrays that share the same index.
 // Example: memName[3], memPhone[3] and memEmail[3] all belong to member 3.
 // ============================================================================
@@ -199,6 +216,7 @@ string trim(string text) {
     return text.substr(start, end - start + 1);
 }
 
+// Changes all capital letters in the text to small letters.
 string toLowerCase(string text) {
     for (int i = 0; i < (int)text.length(); i++) {
         if (text[i] >= 'A' && text[i] <= 'Z') {
@@ -208,6 +226,7 @@ string toLowerCase(string text) {
     return text;
 }
 
+// Changes all small letters in the text to capital letters.
 string toUpperCase(string text) {
     for (int i = 0; i < (int)text.length(); i++) {
         if (text[i] >= 'a' && text[i] <= 'z') {
@@ -217,14 +236,17 @@ string toUpperCase(string text) {
     return text;
 }
 
+// True if the character is a letter from a to z (small or capital).
 bool isLetter(char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
 
+// True if the character is a digit from 0 to 9.
 bool isDigit(char c) {
     return c >= '0' && c <= '9';
 }
 
+// True if the text is not empty and every character is a digit.
 bool isAllDigits(string text) {
     if (text.length() == 0) {
         return false;
@@ -303,6 +325,14 @@ string formatMoney(int amount) {
     return "Rs. " + result;
 }
 
+// Text like "1 month" or "3 months".
+string monthsText(int months) {
+    if (months == 1) {
+        return "1 month";
+    }
+    return intToStr(months) + " months";
+}
+
 // Shortens text so it fits in a table column of the given width.
 string fitText(string text, int width) {
     if ((int)text.length() < width) {
@@ -375,6 +405,7 @@ string centerInWidth(string text, int width) {
 // ============================================================================
 // SECTION 4 : DATE AND TIME HELPERS
 // ----------------------------------------------------------------------------
+
 // Dates are stored as "YYYY-MM-DD" (example 2026-12-08). In this format,
 // a normal string comparison also tells which date comes first.
 // Times are stored as "HH:MM" in 24 hour format.
@@ -395,10 +426,12 @@ string getCurrentTime() {
     return padNumber(local.tm_hour, 2) + ":" + padNumber(local.tm_min, 2);
 }
 
+// True for years with 366 days, for example 2028.
 bool isLeapYear(int year) {
     return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
 
+// Returns how many days a month has. February has 29 in a leap year.
 int daysInMonth(int year, int month) {
     const int DAYS[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     if (month == 2 && isLeapYear(year)) {
@@ -407,10 +440,12 @@ int daysInMonth(int year, int month) {
     return DAYS[month - 1];
 }
 
+// These three take one part out of a date like "2026-12-08".
 int getYear(string date)  { return strToInt(date.substr(0, 4)); }
 int getMonth(string date) { return strToInt(date.substr(5, 2)); }
 int getDay(string date)   { return strToInt(date.substr(8, 2)); }
 
+// Joins year, month and day into a date like "2026-12-08".
 string makeDate(int year, int month, int day) {
     return padNumber(year, 4) + "-" + padNumber(month, 2) + "-" + padNumber(day, 2);
 }
@@ -473,7 +508,11 @@ int dateToDayNumber(string date) {
     int month = getMonth(date);
     int total = 0;
     for (int y = 2000; y < year; y++) {
-        total += isLeapYear(y) ? 366 : 365;
+        if (isLeapYear(y)) {
+            total += 366;
+        } else {
+            total += 365;
+        }
     }
     for (int m = 1; m < month; m++) {
         total += daysInMonth(year, m);
@@ -495,6 +534,7 @@ string prettyDate(string date) {
            intToStr(getYear(date));
 }
 
+// Checks a stored time like "09:30" (24 hour format).
 bool isValidTime(string timeText) {
     if (timeText.length() != 5 || timeText[2] != ':') {
         return false;
@@ -504,6 +544,7 @@ bool isValidTime(string timeText) {
     return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
 }
 
+// Changes a time to minutes after midnight, for example "01:30" becomes 90.
 int timeToMinutes(string timeText) {
     return strToInt(timeText.substr(0, 2)) * 60 + strToInt(timeText.substr(3, 2));
 }
@@ -521,18 +562,22 @@ string durationText(int minutes) {
 // SECTION 5 : SCREEN, COLOR AND MESSAGE HELPERS
 // ============================================================================
 
+// Changes the color of the text printed after this call.
 void setColor(int color) {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), (WORD)color);
 }
 
+// Clears everything on the console screen.
 void clearScreen() {
     system("cls");
 }
 
+// Prints one symbol across the whole screen width, like ======.
 void printLine(char symbol) {
     cout << string(SCREEN_WIDTH, symbol) << endl;
 }
 
+// Prints text in the middle of the screen.
 void printCentered(string text) {
     int pad = (SCREEN_WIDTH - (int)text.length()) / 2;
     if (pad < 0) {
@@ -570,6 +615,7 @@ void printSubTitle(string title) {
     setColor(COLOR_NORMAL);
 }
 
+// Prints one menu line, for example "[1] Dashboard".
 void printMenuOption(int number, string text) {
     setColor(COLOR_ACCENT);
     cout << "    [" << number << "] ";
@@ -587,24 +633,28 @@ void printLabel(string label, string value) {
     setColor(COLOR_NORMAL);
 }
 
+// Prints a green message for something that worked.
 void showSuccess(string message) {
     setColor(COLOR_SUCCESS);
     cout << "  [OK] " << message << endl;
     setColor(COLOR_NORMAL);
 }
 
+// Prints a red message for something that went wrong.
 void showError(string message) {
     setColor(COLOR_ERROR);
     cout << "  [ERROR] " << message << endl;
     setColor(COLOR_NORMAL);
 }
 
+// Prints a yellow message for something to be careful about.
 void showWarning(string message) {
     setColor(COLOR_WARNING);
     cout << "  [!] " << message << endl;
     setColor(COLOR_NORMAL);
 }
 
+// Prints a cyan message with extra information.
 void showInfo(string message) {
     setColor(COLOR_TITLE);
     cout << "  [i] " << message << endl;
@@ -622,6 +672,7 @@ int statusColor(string status) {
     return COLOR_ERROR;   // EXPIRED, BLOCKED, OVERDUE
 }
 
+// Prints a status word in its own color, using a fixed column width.
 void printStatus(string status, int width) {
     setColor(statusColor(status));
     cout << left << setw(width) << status;
@@ -641,10 +692,12 @@ void printTableHeading(string headingText) {
 // ============================================================================
 // SECTION 6 : SAFE INPUT HELPERS
 // ----------------------------------------------------------------------------
+
 // All input is read as a full line with getline(). Numbers are checked
 // before use, so typing letters where a number is expected never breaks cin.
 // ============================================================================
 
+// Shows a question and returns the line typed by the user, without extra spaces.
 string readLine(string prompt) {
     string text;
     setColor(COLOR_BRIGHT);
@@ -673,6 +726,7 @@ int readInt(string prompt, int minValue, int maxValue) {
     }
 }
 
+// Reads a menu choice from 0 up to the last option.
 int readMenuChoice(int lastOption) {
     cout << endl;
     return readInt("Enter your choice: ", 0, lastOption);
@@ -692,6 +746,7 @@ bool confirmYesNo(string prompt) {
     }
 }
 
+// Waits for Enter so the user has time to read the screen.
 void pauseScreen() {
     cout << endl;
     setColor(COLOR_DIM);
@@ -704,6 +759,7 @@ void pauseScreen() {
     }
 }
 
+// Message shown whenever the user cancels something.
 void showCancelled() {
     showWarning("Cancelled. Nothing was changed.");
     pauseScreen();
@@ -741,6 +797,12 @@ string readDate(string prompt) {
     }
 }
 
+
+// ############################################################################
+// ############################################################################
+//   PART 2 OF 5 : VALIDATION, SEARCHING AND FILE HANDLING
+// ############################################################################
+// ############################################################################
 
 // ============================================================================
 // SECTION 7 : VALIDATION HELPERS
@@ -851,6 +913,7 @@ bool isValidFeature(string feature) {
 // SECTION 8 : SEARCH AND STATUS HELPERS
 // ============================================================================
 
+// Linear search: returns the array position of a member ID, or -1 if not found.
 int findMemberIndex(int id) {
     for (int i = 0; i < memberCount; i++) {
         if (memId[i] == id) {
@@ -860,6 +923,7 @@ int findMemberIndex(int id) {
     return -1;
 }
 
+// Returns the array position of a plan ID, or -1 if not found.
 int findPlanIndex(int id) {
     for (int i = 0; i < planCount; i++) {
         if (planId[i] == id) {
@@ -869,6 +933,7 @@ int findPlanIndex(int id) {
     return -1;
 }
 
+// Returns the array position of a bill number, or -1 if not found.
 int findBillIndex(int number) {
     for (int i = 0; i < billCount; i++) {
         if (billNo[i] == number) {
@@ -878,6 +943,7 @@ int findBillIndex(int number) {
     return -1;
 }
 
+// Returns the array position of an admin username, or -1 if not found.
 int findAdminIndex(string username) {
     for (int i = 0; i < adminCount; i++) {
         if (toLowerCase(adminUser[i]) == toLowerCase(username)) {
@@ -898,6 +964,7 @@ int findMemberByEmail(string email, int skipIndex) {
     return -1;
 }
 
+// Same search by phone number.
 int findMemberByPhone(string phone, int skipIndex) {
     for (int i = 0; i < memberCount; i++) {
         if (i != skipIndex && memPhone[i] == phone) {
@@ -907,6 +974,7 @@ int findMemberByPhone(string phone, int skipIndex) {
     return -1;
 }
 
+// Same search by CNIC.
 int findMemberByCnic(string cnic, int skipIndex) {
     for (int i = 0; i < memberCount; i++) {
         if (i != skipIndex && memCnic[i] == cnic) {
@@ -916,6 +984,7 @@ int findMemberByCnic(string cnic, int skipIndex) {
     return -1;
 }
 
+// Returns the name of a plan from its ID.
 string getPlanName(int id) {
     int index = findPlanIndex(id);
     if (index == -1) {
@@ -924,6 +993,7 @@ string getPlanName(int id) {
     return planName[index];
 }
 
+// Returns the name of a member from their ID.
 string getMemberName(int id) {
     int index = findMemberIndex(id);
     if (index == -1) {
@@ -932,6 +1002,7 @@ string getMemberName(int id) {
     return memName[index];
 }
 
+// Returns the next free member ID: the highest used ID plus 1.
 int nextMemberId() {
     int highest = FIRST_MEMBER_ID - 1;
     for (int i = 0; i < memberCount; i++) {
@@ -942,6 +1013,7 @@ int nextMemberId() {
     return highest + 1;
 }
 
+// Returns the next free bill number.
 int nextBillNo() {
     int highest = FIRST_BILL_NO - 1;
     for (int i = 0; i < billCount; i++) {
@@ -952,6 +1024,7 @@ int nextBillNo() {
     return highest + 1;
 }
 
+// Returns the next free visit number.
 int nextAttendanceNo() {
     int highest = 0;
     for (int i = 0; i < attCount; i++) {
@@ -962,6 +1035,7 @@ int nextAttendanceNo() {
     return highest + 1;
 }
 
+// Returns the next free plan ID.
 int nextPlanId() {
     int highest = 0;
     for (int i = 0; i < planCount; i++) {
@@ -1051,6 +1125,7 @@ string daysLeftText(string expiryDate) {
 // ============================================================================
 // SECTION 9 : FILE HANDLING (LOAD AND SAVE)
 // ----------------------------------------------------------------------------
+
 // Every file stores one record per line, written as a neat table with setw():
 //
 //   # ID   | Name                   | Gender  | ...
@@ -1083,6 +1158,14 @@ string dashLine(const int widths[], int columns) {
     return line;
 }
 
+// True if a line of a file holds a record. Empty lines, column titles and
+// dashed lines (they start with '#') are not records.
+bool isDataLine(string line) {
+    line = trim(line);
+    return line != "" && line[0] != '#';
+}
+
+// Tells the user how many lines of a file could not be read.
 void reportBadLines(string fileName, int badLines) {
     if (badLines > 0) {
         showWarning(intToStr(badLines) + " damaged or extra line(s) in " + fileName +
@@ -1091,12 +1174,15 @@ void reportBadLines(string fileName, int badLines) {
     }
 }
 
+// Creates the data and receipts folders if they do not exist yet.
 void createDataFolders() {
     CreateDirectoryA(DATA_FOLDER.c_str(), NULL);      // does nothing if it already exists
     CreateDirectoryA(RECEIPT_FOLDER.c_str(), NULL);
 }
 
 // ----- Settings -----
+
+// Writes the late fee to settings.txt. Returns false if the file cannot be opened.
 bool saveSettings() {
     ofstream file(SETTINGS_FILE.c_str());
     if (!file) {
@@ -1110,6 +1196,7 @@ bool saveSettings() {
     return true;
 }
 
+// Reads the late fee from settings.txt.
 void loadSettings() {
     ifstream file(SETTINGS_FILE.c_str());
     if (!file) {
@@ -1120,8 +1207,7 @@ void loadSettings() {
     string line;
     string parts[MAX_FIELDS];
     while (getline(file, line)) {
-        line = trim(line);
-        if (line == "" || line[0] == '#') {
+        if (!isDataLine(line)) {
             continue;
         }
         int count = splitLine(line, '|', parts, MAX_FIELDS);
@@ -1133,6 +1219,8 @@ void loadSettings() {
 }
 
 // ----- Admins -----
+
+// Writes all admin accounts to admins.txt.
 bool saveAdmins() {
     ofstream file(ADMINS_FILE.c_str());
     if (!file) {
@@ -1150,6 +1238,17 @@ bool saveAdmins() {
     return true;
 }
 
+// Creates the first admin account when none exists, or nobody could log in.
+void addDefaultAdmin() {
+    adminUser[0] = "admin";
+    adminPass[0] = "admin123";
+    adminName[0] = "Head Admin";
+    adminCount = 1;
+    saveAdmins();
+    showInfo("No admin accounts found. Default admin created (admin / admin123).");
+}
+
+// Reads admins.txt into the admin arrays.
 void loadAdmins() {
     adminCount = 0;
     ifstream file(ADMINS_FILE.c_str());
@@ -1158,8 +1257,7 @@ void loadAdmins() {
         string parts[MAX_FIELDS];
         int badLines = 0;
         while (getline(file, line)) {
-            line = trim(line);
-            if (line == "" || line[0] == '#') {
+            if (!isDataLine(line)) {
                 continue;
             }
             int count = splitLine(line, '|', parts, MAX_FIELDS);
@@ -1176,18 +1274,14 @@ void loadAdmins() {
         file.close();
         reportBadLines("admins.txt", badLines);
     }
-    // There must always be at least one admin, or nobody could log in.
     if (adminCount == 0) {
-        adminUser[0] = "admin";
-        adminPass[0] = "admin123";
-        adminName[0] = "Head Admin";
-        adminCount = 1;
-        saveAdmins();
-        showInfo("No admin accounts found. Default admin created (admin / admin123).");
+        addDefaultAdmin();
     }
 }
 
 // ----- Plans -----
+
+// Writes all plans to plans.txt.
 bool savePlans() {
     ofstream file(PLANS_FILE.c_str());
     if (!file) {
@@ -1207,6 +1301,7 @@ bool savePlans() {
     return true;
 }
 
+// Adds one plan to the plan arrays.
 void addDefaultPlan(string name, int price, string features) {
     planId[planCount] = planCount + 1;
     planName[planCount] = name;
@@ -1215,6 +1310,36 @@ void addDefaultPlan(string name, int price, string features) {
     planCount++;
 }
 
+// Creates the four standard plans. Used when the plans file is missing or empty.
+void addDefaultPlans() {
+    addDefaultPlan("Basic", 3000,
+                   "Gym floor and weights area;Locker room and showers;Free fitness assessment");
+    addDefaultPlan("Standard", 5000,
+                   "Everything in Basic;Cardio zone;Personal locker;2 group classes per week");
+    addDefaultPlan("Premium", 8000,
+                   "Everything in Standard;Personal trainer 2 days per week;"
+                   "Steam and sauna;Unlimited group classes");
+    addDefaultPlan("VIP", 12000,
+                   "Everything in Premium;Personal trainer every day;"
+                   "Monthly diet plan by nutritionist;Free protein shake after workout;"
+                   "Reserved parking");
+}
+
+// Checks one line of plans.txt (already split into parts).
+// Returns true if it can be stored safely.
+bool isValidPlanLine(string parts[], int count) {
+    if (count != 4 || planCount >= MAX_PLANS) {
+        return false;
+    }
+    int id = strToInt(parts[0]);
+    int price = strToInt(parts[2]);
+    if (id <= 0 || price <= 0) {
+        return false;
+    }
+    return findPlanIndex(id) == -1;   // the same plan must not be loaded twice
+}
+
+// Reads plans.txt into the plan arrays.
 void loadPlans() {
     planCount = 0;
     ifstream file(PLANS_FILE.c_str());
@@ -1223,20 +1348,17 @@ void loadPlans() {
         string parts[MAX_FIELDS];
         int badLines = 0;
         while (getline(file, line)) {
-            line = trim(line);
-            if (line == "" || line[0] == '#') {
+            if (!isDataLine(line)) {
                 continue;
             }
             int count = splitLine(line, '|', parts, MAX_FIELDS);
-            int id = (count == 4) ? strToInt(parts[0]) : -1;
-            int price = (count == 4) ? strToInt(parts[2]) : -1;
-            if (id <= 0 || price <= 0 || planCount >= MAX_PLANS || findPlanIndex(id) != -1) {
+            if (!isValidPlanLine(parts, count)) {
                 badLines++;
                 continue;
             }
-            planId[planCount] = id;
+            planId[planCount] = strToInt(parts[0]);
             planName[planCount] = parts[1];
-            planPrice[planCount] = price;
+            planPrice[planCount] = strToInt(parts[2]);
             planFeatures[planCount] = parts[3];
             planCount++;
         }
@@ -1244,22 +1366,14 @@ void loadPlans() {
         reportBadLines("plans.txt", badLines);
     }
     if (planCount == 0) {
-        addDefaultPlan("Basic", 3000,
-                       "Gym floor and weights area;Locker room and showers;Free fitness assessment");
-        addDefaultPlan("Standard", 5000,
-                       "Everything in Basic;Cardio zone;Personal locker;2 group classes per week");
-        addDefaultPlan("Premium", 8000,
-                       "Everything in Standard;Personal trainer 2 days per week;"
-                       "Steam and sauna;Unlimited group classes");
-        addDefaultPlan("VIP", 12000,
-                       "Everything in Premium;Personal trainer every day;"
-                       "Monthly diet plan by nutritionist;Free protein shake after workout;"
-                       "Reserved parking");
+        addDefaultPlans();
         savePlans();
     }
 }
 
 // ----- Members -----
+
+// Writes all members to members.txt, one member per line.
 bool saveMembers() {
     ofstream file(MEMBERS_FILE.c_str());
     if (!file) {
@@ -1292,6 +1406,55 @@ bool saveMembers() {
     return true;
 }
 
+// Checks one line of members.txt (already split into parts).
+// Returns true if every field is correct and nothing is repeated.
+bool isValidMemberLine(string parts[], int count) {
+    if (count != 12 || memberCount >= MAX_MEMBERS) {
+        return false;
+    }
+    // Numbers: member ID, plan ID and months must be more than zero
+    if (strToInt(parts[0]) <= 0 || strToInt(parts[7]) <= 0 || strToInt(parts[8]) <= 0) {
+        return false;
+    }
+    // Text fields must have the right format
+    if (!isValidCnic(parts[3]) || !isValidPhone(parts[4]) || !isValidEmail(parts[5])) {
+        return false;
+    }
+    if (parts[6] == "") {
+        return false;
+    }
+    // Start date, due date and joining date must be real dates
+    if (!isValidDate(parts[9]) || !isValidDate(parts[10]) || !isValidDate(parts[11])) {
+        return false;
+    }
+    // ID, email, phone and CNIC must not belong to a member loaded earlier
+    if (findMemberIndex(strToInt(parts[0])) != -1 || findMemberByEmail(parts[5], -1) != -1) {
+        return false;
+    }
+    if (findMemberByPhone(parts[4], -1) != -1 || findMemberByCnic(parts[3], -1) != -1) {
+        return false;
+    }
+    return true;
+}
+
+// Copies one checked line of members.txt into the member arrays.
+void storeMemberLine(string parts[]) {
+    memId[memberCount] = strToInt(parts[0]);
+    memName[memberCount] = parts[1];
+    memGender[memberCount] = parts[2];
+    memCnic[memberCount] = parts[3];
+    memPhone[memberCount] = parts[4];
+    memEmail[memberCount] = toLowerCase(parts[5]);
+    memPass[memberCount] = parts[6];
+    memPlan[memberCount] = strToInt(parts[7]);
+    memMonths[memberCount] = strToInt(parts[8]);
+    memStart[memberCount] = parts[9];
+    memExpiry[memberCount] = parts[10];
+    memJoin[memberCount] = parts[11];
+    memberCount++;
+}
+
+// Reads members.txt line by line into the member arrays.
 void loadMembers() {
     memberCount = 0;
     ifstream file(MEMBERS_FILE.c_str());
@@ -1302,47 +1465,23 @@ void loadMembers() {
     string parts[MAX_FIELDS];
     int badLines = 0;
     while (getline(file, line)) {
-        line = trim(line);
-        if (line == "" || line[0] == '#') {
+        if (!isDataLine(line)) {
             continue;
         }
         int count = splitLine(line, '|', parts, MAX_FIELDS);
-        if (count != 12 || memberCount >= MAX_MEMBERS) {
+        if (isValidMemberLine(parts, count)) {
+            storeMemberLine(parts);
+        } else {
             badLines++;
-            continue;
         }
-        int id = strToInt(parts[0]);
-        int plan = strToInt(parts[7]);
-        int months = strToInt(parts[8]);
-        bool valid = id > 0 && plan > 0 && months > 0 && isValidCnic(parts[3]) &&
-                     isValidPhone(parts[4]) && isValidEmail(parts[5]) && parts[6] != "" &&
-                     isValidDate(parts[9]) && isValidDate(parts[10]) && isValidDate(parts[11]) &&
-                     findMemberIndex(id) == -1 && findMemberByEmail(parts[5], -1) == -1 &&
-                     findMemberByPhone(parts[4], -1) == -1 && findMemberByCnic(parts[3], -1) == -1;
-        if (!valid) {
-            badLines++;
-            continue;
-        }
-        int m = memberCount;
-        memId[m] = id;
-        memName[m] = parts[1];
-        memGender[m] = parts[2];
-        memCnic[m] = parts[3];
-        memPhone[m] = parts[4];
-        memEmail[m] = toLowerCase(parts[5]);
-        memPass[m] = parts[6];
-        memPlan[m] = plan;
-        memMonths[m] = months;
-        memStart[m] = parts[9];
-        memExpiry[m] = parts[10];
-        memJoin[m] = parts[11];
-        memberCount++;
     }
     file.close();
     reportBadLines("members.txt", badLines);
 }
 
 // ----- Bills -----
+
+// Writes all bills to bills.txt, one bill per line.
 bool saveBills() {
     ofstream file(BILLS_FILE.c_str());
     if (!file) {
@@ -1378,55 +1517,79 @@ bool saveBills() {
     return true;
 }
 
+// Checks one line of bills.txt (already split into parts).
+// Returns true if every field is correct.
+bool isValidBillLine(string parts[], int count) {
+    if (count != 13 || billCount >= MAX_BILLS) {
+        return false;
+    }
+    // Bill number, member ID, plan ID and months must be more than zero
+    for (int i = 0; i <= 3; i++) {
+        if (strToInt(parts[i]) <= 0) {
+            return false;
+        }
+    }
+    // Amount, discount, late fee and total may be zero but not wrong
+    for (int i = 4; i <= 7; i++) {
+        if (strToInt(parts[i]) < 0) {
+            return false;
+        }
+    }
+    if (!isValidDate(parts[8]) || !isValidDate(parts[9])) {
+        return false;
+    }
+    if (parts[10] != "PAID" && parts[10] != "UNPAID") {
+        return false;
+    }
+    return findBillIndex(strToInt(parts[0])) == -1;   // bill number must be new
+}
+
+// Copies one checked line of bills.txt into the bill arrays.
+void storeBillLine(string parts[]) {
+    billNo[billCount] = strToInt(parts[0]);
+    billMember[billCount] = strToInt(parts[1]);
+    billPlan[billCount] = strToInt(parts[2]);
+    billMonths[billCount] = strToInt(parts[3]);
+    billAmount[billCount] = strToInt(parts[4]);
+    billDiscount[billCount] = strToInt(parts[5]);
+    billLate[billCount] = strToInt(parts[6]);
+    billTotal[billCount] = strToInt(parts[7]);
+    billIssue[billCount] = parts[8];
+    billDue[billCount] = parts[9];
+    billStatus[billCount] = parts[10];
+    billPaidOn[billCount] = parts[11];
+    billMethod[billCount] = parts[12];
+    billCount++;
+}
+
+// Reads bills.txt line by line into the bill arrays.
 void loadBills() {
     billCount = 0;
     ifstream file(BILLS_FILE.c_str());
     if (!file) {
-        return;
+        return;   // no bills yet
     }
     string line;
     string parts[MAX_FIELDS];
     int badLines = 0;
     while (getline(file, line)) {
-        line = trim(line);
-        if (line == "" || line[0] == '#') {
+        if (!isDataLine(line)) {
             continue;
         }
         int count = splitLine(line, '|', parts, MAX_FIELDS);
-        if (count != 13 || billCount >= MAX_BILLS) {
+        if (isValidBillLine(parts, count)) {
+            storeBillLine(parts);
+        } else {
             badLines++;
-            continue;
         }
-        int b = billCount;
-        billNo[b] = strToInt(parts[0]);
-        billMember[b] = strToInt(parts[1]);
-        billPlan[b] = strToInt(parts[2]);
-        billMonths[b] = strToInt(parts[3]);
-        billAmount[b] = strToInt(parts[4]);
-        billDiscount[b] = strToInt(parts[5]);
-        billLate[b] = strToInt(parts[6]);
-        billTotal[b] = strToInt(parts[7]);
-        billIssue[b] = parts[8];
-        billDue[b] = parts[9];
-        billStatus[b] = parts[10];
-        billPaidOn[b] = parts[11];
-        billMethod[b] = parts[12];
-        bool valid = billNo[b] > 0 && billMember[b] > 0 && billPlan[b] > 0 && billMonths[b] > 0 &&
-                     billAmount[b] >= 0 && billDiscount[b] >= 0 && billLate[b] >= 0 &&
-                     billTotal[b] >= 0 && isValidDate(billIssue[b]) && isValidDate(billDue[b]) &&
-                     (billStatus[b] == "PAID" || billStatus[b] == "UNPAID") &&
-                     findBillIndex(billNo[b]) == -1;
-        if (!valid) {
-            badLines++;
-            continue;
-        }
-        billCount++;
     }
     file.close();
     reportBadLines("bills.txt", badLines);
 }
 
 // ----- Attendance -----
+
+// Writes all gym visits to attendance.txt, one visit per line.
 bool saveAttendance() {
     ofstream file(ATTENDANCE_FILE.c_str());
     if (!file) {
@@ -1447,35 +1610,42 @@ bool saveAttendance() {
     return true;
 }
 
+// Checks one line of attendance.txt (already split into parts).
+// The check-out time may be "-" when the member has not left yet.
+bool isValidVisitLine(string parts[], int count) {
+    if (count != 5 || attCount >= MAX_ATTENDANCE) {
+        return false;
+    }
+    if (strToInt(parts[0]) <= 0 || strToInt(parts[1]) <= 0) {
+        return false;
+    }
+    if (!isValidDate(parts[2]) || !isValidTime(parts[3])) {
+        return false;
+    }
+    return parts[4] == "-" || isValidTime(parts[4]);
+}
+
+// Reads attendance.txt line by line into the attendance arrays.
 void loadAttendance() {
     attCount = 0;
     ifstream file(ATTENDANCE_FILE.c_str());
     if (!file) {
-        return;
+        return;   // no visits yet
     }
     string line;
     string parts[MAX_FIELDS];
     int badLines = 0;
     while (getline(file, line)) {
-        line = trim(line);
-        if (line == "" || line[0] == '#') {
+        if (!isDataLine(line)) {
             continue;
         }
         int count = splitLine(line, '|', parts, MAX_FIELDS);
-        if (count != 5 || attCount >= MAX_ATTENDANCE) {
+        if (!isValidVisitLine(parts, count)) {
             badLines++;
             continue;
         }
-        int number = strToInt(parts[0]);
-        int member = strToInt(parts[1]);
-        bool valid = number > 0 && member > 0 && isValidDate(parts[2]) && isValidTime(parts[3]) &&
-                     (parts[4] == "-" || isValidTime(parts[4]));
-        if (!valid) {
-            badLines++;
-            continue;
-        }
-        attNo[attCount] = number;
-        attMember[attCount] = member;
+        attNo[attCount] = strToInt(parts[0]);
+        attMember[attCount] = strToInt(parts[1]);
         attDate[attCount] = parts[2];
         attIn[attCount] = parts[3];
         attOut[attCount] = parts[4];
@@ -1485,6 +1655,7 @@ void loadAttendance() {
     reportBadLines("attendance.txt", badLines);
 }
 
+// Loads every file. Called once when the program starts.
 void loadAllData() {
     createDataFolders();
     loadSettings();
@@ -1526,6 +1697,12 @@ void closeOldVisits() {
 }
 
 
+// ############################################################################
+// ############################################################################
+//   PART 3 OF 5 : PLANS, BILLING AND RENEWAL
+// ############################################################################
+// ############################################################################
+
 // ============================================================================
 // SECTION 10 : MEMBERSHIP PLANS
 // ============================================================================
@@ -1547,12 +1724,19 @@ void printPlanFeatures(int planIndex, string indent) {
     }
 }
 
+// Price before discount: monthly price x number of months.
 int durationAmount(int planIndex, int durationIndex) {
     return planPrice[planIndex] * DURATION_MONTHS[durationIndex];
 }
 
+// Discount in rupees for a plan and duration.
 int durationDiscount(int planIndex, int durationIndex) {
     return durationAmount(planIndex, durationIndex) * DURATION_DISCOUNT[durationIndex] / 100;
+}
+
+// Final price the member pays: amount minus discount.
+int durationPrice(int planIndex, int durationIndex) {
+    return durationAmount(planIndex, durationIndex) - durationDiscount(planIndex, durationIndex);
 }
 
 // Table of all plans with prices for every duration.
@@ -1571,8 +1755,8 @@ void showPlansTable(int markPlanId) {
         }
         cout << "  " << left << setw(5) << intToStr(i + 1) + "." << setw(14) << fitText(name, 14)
              << right;
-        for (int d = 0; d < DURATION_COUNT; d++) {
-            cout << setw(15) << formatMoney(durationAmount(i, d) - durationDiscount(i, d));
+        for (int durationIndex = 0; durationIndex < DURATION_COUNT; durationIndex++) {
+            cout << setw(15) << formatMoney(durationPrice(i, durationIndex));
         }
         cout << endl;
         setColor(COLOR_NORMAL);
@@ -1616,20 +1800,36 @@ int choosePlan(int currentPlanId) {
 int chooseDuration(int planIndex) {
     cout << endl;
     printSubTitle("Choose a duration for " + planName[planIndex]);
-    printTableHeading("  " + string("No.  ") + "Duration    " + "       Amount" + "       Discount" +
-                      "       You Pay");
-    for (int d = 0; d < DURATION_COUNT; d++) {
-        cout << "  " << left << setw(5) << intToStr(d + 1) + "." << setw(12)
-             << intToStr(DURATION_MONTHS[d]) + (DURATION_MONTHS[d] == 1 ? " month" : " months")
-             << right << setw(13) << formatMoney(durationAmount(planIndex, d)) << setw(15)
-             << intToStr(DURATION_DISCOUNT[d]) + "%" << setw(14)
-             << formatMoney(durationAmount(planIndex, d) - durationDiscount(planIndex, d)) << endl;
+    printTableHeading("  No.  Duration           Amount       Discount       You Pay");
+    for (int durationIndex = 0; durationIndex < DURATION_COUNT; durationIndex++) {
+        cout << "  " << left << setw(5) << intToStr(durationIndex + 1) + "." << setw(12)
+             << monthsText(DURATION_MONTHS[durationIndex])
+             << right << setw(13) << formatMoney(durationAmount(planIndex, durationIndex)) << setw(15)
+             << intToStr(DURATION_DISCOUNT[durationIndex]) + "%" << setw(14)
+             << formatMoney(durationPrice(planIndex, durationIndex)) << endl;
     }
     cout << left << endl;
     int choice = readInt("Duration number (0 to cancel): ", 0, DURATION_COUNT);
     return choice - 1;
 }
 
+// Asks for a monthly price. Returns 0 if the admin cancelled or typed a price
+// that is too low (the message is already shown here).
+int readPlanPrice(string prompt) {
+    int price = readInt(prompt, 0, 100000);
+    if (price == 0) {
+        showCancelled();
+        return 0;
+    }
+    if (price < 500) {
+        showError("The price must be at least Rs. 500.");
+        pauseScreen();
+        return 0;
+    }
+    return price;
+}
+
+// Admin option: changes the monthly price of a plan. Old bills are not touched.
 void changePlanPrice() {
     printHeader("Change Plan Price");
     int planIndex = choosePlan(-1);
@@ -1640,14 +1840,8 @@ void changePlanPrice() {
     cout << endl;
     printLabel("Plan", planName[planIndex]);
     printLabel("Current price", formatMoney(planPrice[planIndex]) + " per month");
-    int newPrice = readInt("New monthly price (500 to 100000, 0 to cancel): ", 0, 100000);
+    int newPrice = readPlanPrice("New monthly price (500 to 100000, 0 to cancel): ");
     if (newPrice == 0) {
-        showCancelled();
-        return;
-    }
-    if (newPrice < 500) {
-        showError("The price must be at least Rs. 500.");
-        pauseScreen();
         return;
     }
     if (!confirmYesNo("Change " + planName[planIndex] + " to " + formatMoney(newPrice) +
@@ -1693,6 +1887,7 @@ string readFeatureList() {
     return joined;
 }
 
+// Admin option: replaces the list of features of a plan.
 void editPlanFeatures() {
     printHeader("Edit Plan Features");
     int planIndex = choosePlan(-1);
@@ -1720,6 +1915,47 @@ void editPlanFeatures() {
     pauseScreen();
 }
 
+// Plan names: 3 to 12 letters or spaces.
+bool isValidPlanName(string name) {
+    if (name.length() < 3 || name.length() > 12) {
+        return false;
+    }
+    for (int i = 0; i < (int)name.length(); i++) {
+        if (!isLetter(name[i]) && name[i] != ' ') {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Returns true if a plan with this name already exists.
+bool isPlanNameTaken(string name) {
+    for (int i = 0; i < planCount; i++) {
+        if (toLowerCase(planName[i]) == toLowerCase(name)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Keeps asking until a correct and unused plan name is typed. Returns "0" to cancel.
+string readNewPlanName() {
+    while (true) {
+        string name = readLine("Plan name (3 to 12 letters): ");
+        if (name == "0") {
+            return "0";
+        }
+        if (!isValidPlanName(name)) {
+            showError("Use 3 to 12 letters only.");
+        } else if (isPlanNameTaken(properName(name))) {
+            showError("A plan with this name already exists.");
+        } else {
+            return properName(name);
+        }
+    }
+}
+
+// Admin option: adds a new plan at the end of the plan arrays.
 void addNewPlan() {
     printHeader("Add New Plan");
     if (planCount >= MAX_PLANS) {
@@ -1728,44 +1964,13 @@ void addNewPlan() {
         return;
     }
     showInfo("Type 0 at any step to cancel.");
-    string name;
-    while (true) {
-        name = readLine("Plan name (3 to 12 letters): ");
-        if (name == "0") {
-            showCancelled();
-            return;
-        }
-        bool lettersOnly = name.length() >= 3 && name.length() <= 12;
-        for (int i = 0; i < (int)name.length() && lettersOnly; i++) {
-            if (!isLetter(name[i]) && name[i] != ' ') {
-                lettersOnly = false;
-            }
-        }
-        if (!lettersOnly) {
-            showError("Use 3 to 12 letters only.");
-            continue;
-        }
-        name = properName(name);
-        bool duplicate = false;
-        for (int i = 0; i < planCount; i++) {
-            if (toLowerCase(planName[i]) == toLowerCase(name)) {
-                duplicate = true;
-            }
-        }
-        if (duplicate) {
-            showError("A plan with this name already exists.");
-            continue;
-        }
-        break;
-    }
-    int price = readInt("Monthly price (500 to 100000, 0 to cancel): ", 0, 100000);
-    if (price == 0) {
+    string name = readNewPlanName();
+    if (name == "0") {
         showCancelled();
         return;
     }
-    if (price < 500) {
-        showError("The price must be at least Rs. 500.");
-        pauseScreen();
+    int price = readPlanPrice("Monthly price (500 to 100000, 0 to cancel): ");
+    if (price == 0) {
         return;
     }
     string features = readFeatureList();
@@ -1773,11 +1978,10 @@ void addNewPlan() {
         showCancelled();
         return;
     }
-    int p = planCount;
-    planId[p] = nextPlanId();
-    planName[p] = name;
-    planPrice[p] = price;
-    planFeatures[p] = features;
+    planId[planCount] = nextPlanId();
+    planName[planCount] = name;
+    planPrice[planCount] = price;
+    planFeatures[planCount] = features;
     planCount++;
     if (savePlans()) {
         showSuccess("Plan " + name + " added at " + formatMoney(price) + " per month.");
@@ -1796,22 +2000,22 @@ int createBill(int memberIdValue, int planIndex, int durationIndex) {
         showError("Bill storage is full. Cannot create more bills.");
         return -1;
     }
-    int b = billCount;
-    billNo[b] = nextBillNo();
-    billMember[b] = memberIdValue;
-    billPlan[b] = planId[planIndex];
-    billMonths[b] = DURATION_MONTHS[durationIndex];
-    billAmount[b] = durationAmount(planIndex, durationIndex);
-    billDiscount[b] = durationDiscount(planIndex, durationIndex);
-    billLate[b] = 0;
-    billTotal[b] = billAmount[b] - billDiscount[b];
-    billIssue[b] = getToday();
-    billDue[b] = addDays(getToday(), GRACE_DAYS);
-    billStatus[b] = "UNPAID";
-    billPaidOn[b] = "-";
-    billMethod[b] = "-";
+    int billIndex = billCount;
+    billNo[billIndex] = nextBillNo();
+    billMember[billIndex] = memberIdValue;
+    billPlan[billIndex] = planId[planIndex];
+    billMonths[billIndex] = DURATION_MONTHS[durationIndex];
+    billAmount[billIndex] = durationAmount(planIndex, durationIndex);
+    billDiscount[billIndex] = durationDiscount(planIndex, durationIndex);
+    billLate[billIndex] = 0;
+    billTotal[billIndex] = billAmount[billIndex] - billDiscount[billIndex];
+    billIssue[billIndex] = getToday();
+    billDue[billIndex] = addDays(getToday(), GRACE_DAYS);
+    billStatus[billIndex] = "UNPAID";
+    billPaidOn[billIndex] = "-";
+    billMethod[billIndex] = "-";
     billCount++;
-    return b;
+    return billIndex;
 }
 
 // One row of a receipt: " Label           : value"
@@ -1825,50 +2029,50 @@ string receiptRow(string label, string value) {
 
 // Builds all lines of a bill receipt into the "lines" array.
 // The same lines are shown on screen and saved to a text file.
-int buildReceipt(int b, string lines[]) {
-    int n = 0;
+int buildReceipt(int billIndex, string lines[]) {
+    int lineCount = 0;
     int discountPercent = 0;
-    if (billAmount[b] > 0) {
-        discountPercent = billDiscount[b] * 100 / billAmount[b];
+    if (billAmount[billIndex] > 0) {
+        discountPercent = billDiscount[billIndex] * 100 / billAmount[billIndex];
     }
-    int monthlyFee = billAmount[b] / billMonths[b];
-    string months = intToStr(billMonths[b]) + (billMonths[b] == 1 ? " month" : " months");
+    int monthlyFee = billAmount[billIndex] / billMonths[billIndex];
+    string months = monthsText(billMonths[billIndex]);
 
-    lines[n++] = string(52, '=');
-    lines[n++] = centerInWidth("VYTRON FITNESS", 52);
-    lines[n++] = centerInWidth("Membership Bill", 52);
-    lines[n++] = string(52, '=');
-    lines[n++] = receiptRow("Bill No", intToStr(billNo[b]));
-    lines[n++] = receiptRow("Member", intToStr(billMember[b]) + " - " + getMemberName(billMember[b]));
-    lines[n++] = receiptRow("Plan", getPlanName(billPlan[b]) + " (" + months + ")");
-    lines[n++] = receiptRow("Issue Date", prettyDate(billIssue[b]));
-    lines[n++] = receiptRow("Due Date", prettyDate(billDue[b]));
-    lines[n++] = string(52, '-');
-    lines[n++] = receiptRow("Monthly Fee", formatMoney(monthlyFee) + " x " + months);
-    lines[n++] = receiptRow("Amount", formatMoney(billAmount[b]));
-    lines[n++] = receiptRow("Discount (" + intToStr(discountPercent) + "%)",
-                            "- " + formatMoney(billDiscount[b]));
-    lines[n++] = receiptRow("Late Fee", "+ " + formatMoney(billLate[b]));
-    lines[n++] = string(52, '-');
-    lines[n++] = receiptRow("TOTAL", formatMoney(billTotal[b]));
-    lines[n++] = string(52, '-');
-    if (billStatus[b] == "PAID") {
-        lines[n++] = receiptRow("Status", "PAID on " + prettyDate(billPaidOn[b]) + " by " +
-                                              billMethod[b]);
+    lines[lineCount++] = string(52, '=');
+    lines[lineCount++] = centerInWidth("VYTRON FITNESS", 52);
+    lines[lineCount++] = centerInWidth("Membership Bill", 52);
+    lines[lineCount++] = string(52, '=');
+    lines[lineCount++] = receiptRow("Bill No", intToStr(billNo[billIndex]));
+    lines[lineCount++] = receiptRow("Member", intToStr(billMember[billIndex]) + " - " + getMemberName(billMember[billIndex]));
+    lines[lineCount++] = receiptRow("Plan", getPlanName(billPlan[billIndex]) + " (" + months + ")");
+    lines[lineCount++] = receiptRow("Issue Date", prettyDate(billIssue[billIndex]));
+    lines[lineCount++] = receiptRow("Due Date", prettyDate(billDue[billIndex]));
+    lines[lineCount++] = string(52, '-');
+    lines[lineCount++] = receiptRow("Monthly Fee", formatMoney(monthlyFee) + " x " + months);
+    lines[lineCount++] = receiptRow("Amount", formatMoney(billAmount[billIndex]));
+    lines[lineCount++] = receiptRow("Discount (" + intToStr(discountPercent) + "%)",
+                            "- " + formatMoney(billDiscount[billIndex]));
+    lines[lineCount++] = receiptRow("Late Fee", "+ " + formatMoney(billLate[billIndex]));
+    lines[lineCount++] = string(52, '-');
+    lines[lineCount++] = receiptRow("TOTAL", formatMoney(billTotal[billIndex]));
+    lines[lineCount++] = string(52, '-');
+    if (billStatus[billIndex] == "PAID") {
+        lines[lineCount++] = receiptRow("Status", "PAID on " + prettyDate(billPaidOn[billIndex]) + " by " +
+                                              billMethod[billIndex]);
     } else {
-        lines[n++] = receiptRow("Status", getBillStatusText(b));
+        lines[lineCount++] = receiptRow("Status", getBillStatusText(billIndex));
     }
-    lines[n++] = string(52, '=');
-    return n;
+    lines[lineCount++] = string(52, '=');
+    return lineCount;
 }
 
 // Shows the bill on screen (the status line is colored).
-void showBillDetails(int b) {
+void showBillDetails(int billIndex) {
     string lines[MAX_LINES];
-    int count = buildReceipt(b, lines);
+    int count = buildReceipt(billIndex, lines);
     for (int i = 0; i < count; i++) {
         if (lines[i].find("Status") != string::npos) {
-            setColor(statusColor(getBillStatusText(b)));
+            setColor(statusColor(getBillStatusText(billIndex)));
         } else if (lines[i].find("TOTAL") != string::npos) {
             setColor(COLOR_BRIGHT);
         } else if (lines[i][0] == '=' || lines[i][0] == '-') {
@@ -1880,15 +2084,15 @@ void showBillDetails(int b) {
 }
 
 // Writes the bill to data/receipts/Bill_5001.txt
-void saveReceiptToFile(int b) {
-    string path = RECEIPT_FOLDER + "/Bill_" + intToStr(billNo[b]) + ".txt";
+void saveReceiptToFile(int billIndex) {
+    string path = RECEIPT_FOLDER + "/Bill_" + intToStr(billNo[billIndex]) + ".txt";
     ofstream file(path.c_str());
     if (!file) {
         showError("Could not create " + path + ".");
         return;
     }
     string lines[MAX_LINES];
-    int count = buildReceipt(b, lines);
+    int count = buildReceipt(billIndex, lines);
     for (int i = 0; i < count; i++) {
         file << lines[i] << endl;
     }
@@ -1898,101 +2102,132 @@ void saveReceiptToFile(int b) {
 }
 
 // Shows a bill, then offers to save it as a text file.
-void viewBillWithSaveOption(int b) {
+void viewBillWithSaveOption(int billIndex) {
     cout << endl;
-    showBillDetails(b);
+    showBillDetails(billIndex);
     cout << endl;
     if (confirmYesNo("Save this bill as a text file? (Y/N): ")) {
-        saveReceiptToFile(b);
+        saveReceiptToFile(billIndex);
     }
 }
 
-// Records a payment. Admins can take cash, members pay by card or online.
-// Returns true if the bill was paid.
-bool payBill(int b, bool byAdmin) {
-    printHeader("Pay Bill #" + intToStr(billNo[b]));
-    if (billStatus[b] == "PAID") {
-        showError("Bill #" + intToStr(billNo[b]) + " is already paid.");
-        pauseScreen();
-        return false;
-    }
-    showBillDetails(b);
-    cout << endl;
+// Shows the payment methods and returns "Cash", "Card" or "Online".
+// Only admins can take cash. Returns "" if cancelled.
+string choosePaymentMethod(bool byAdmin) {
     printSubTitle("Payment method");
-    string method;
     if (byAdmin) {
         printMenuOption(1, "Cash");
         printMenuOption(2, "Debit / Credit Card");
         printMenuOption(3, "Online Transfer (JazzCash / Easypaisa / Bank)");
         printMenuOption(0, "Cancel");
-        int choice = readMenuChoice(3);
-        if (choice == 0) {
-            showCancelled();
-            return false;
+        switch (readMenuChoice(3)) {
+            case 1: return "Cash";
+            case 2: return "Card";
+            case 3: return "Online";
         }
-        method = (choice == 1) ? "Cash" : (choice == 2 ? "Card" : "Online");
     } else {
         printMenuOption(1, "Debit / Credit Card");
         printMenuOption(2, "Online Transfer (JazzCash / Easypaisa / Bank)");
         printMenuOption(0, "Cancel");
-        int choice = readMenuChoice(2);
-        if (choice == 0) {
-            showCancelled();
-            return false;
+        switch (readMenuChoice(2)) {
+            case 1: return "Card";
+            case 2: return "Online";
         }
-        method = (choice == 1) ? "Card" : "Online";
     }
-    if (!confirmYesNo("Confirm payment of " + formatMoney(billTotal[b]) + " by " + method +
-                      "? (Y/N): ")) {
-        showCancelled();
-        return false;
-    }
-    billStatus[b] = "PAID";
-    billPaidOn[b] = getToday();
-    billMethod[b] = method;
-    if (!saveBills()) {
-        pauseScreen();
-        return false;
-    }
-    cout << endl;
-    showSuccess("Payment of " + formatMoney(billTotal[b]) + " received. Thank you!");
-    int memberIndex = findMemberIndex(billMember[b]);
-    if (memberIndex != -1 && getMemberStatus(memberIndex) == "ACTIVE" && billLate[b] > 0) {
-        showSuccess("The member is no longer blocked and can check in again.");
-    }
-    cout << endl;
-    if (confirmYesNo("Save the receipt as a text file? (Y/N): ")) {
-        saveReceiptToFile(b);
-    }
-    pauseScreen();
-    return true;
+    return "";
 }
 
+// Marks a bill as paid today and saves it. Returns true if the file was saved.
+bool markBillPaid(int billIndex, string method) {
+    billStatus[billIndex] = "PAID";
+    billPaidOn[billIndex] = getToday();
+    billMethod[billIndex] = method;
+    return saveBills();
+}
+
+// Tells the user if this payment removed the block on the member.
+void showUnblockedMessage(int billIndex) {
+    int memberIndex = findMemberIndex(billMember[billIndex]);
+    if (memberIndex == -1 || billLate[billIndex] == 0) {
+        return;
+    }
+    if (getMemberStatus(memberIndex) == "ACTIVE") {
+        showSuccess("The member is no longer blocked and can check in again.");
+    }
+}
+
+// The full payment screen: show bill, choose method, confirm, save, receipt.
+// byAdmin is true at the front desk and false when the member pays.
+void payBill(int billIndex, bool byAdmin) {
+    printHeader("Pay Bill #" + intToStr(billNo[billIndex]));
+    if (billStatus[billIndex] == "PAID") {
+        showError("Bill #" + intToStr(billNo[billIndex]) + " is already paid.");
+        pauseScreen();
+        return;
+    }
+    showBillDetails(billIndex);
+    cout << endl;
+    string method = choosePaymentMethod(byAdmin);
+    if (method == "") {
+        showCancelled();
+        return;
+    }
+    if (!confirmYesNo("Confirm payment of " + formatMoney(billTotal[billIndex]) + " by " + method +
+                      "? (Y/N): ")) {
+        showCancelled();
+        return;
+    }
+    if (!markBillPaid(billIndex, method)) {
+        pauseScreen();
+        return;
+    }
+    cout << endl;
+    showSuccess("Payment of " + formatMoney(billTotal[billIndex]) + " received. Thank you!");
+    showUnblockedMessage(billIndex);
+    cout << endl;
+    if (confirmYesNo("Save the receipt as a text file? (Y/N): ")) {
+        saveReceiptToFile(billIndex);
+    }
+    pauseScreen();
+}
+
+// Prints the column titles of the bill table.
 void printBillHeading() {
     printTableHeading("  Bill#  Member  Name              Plan      Mon         Total  Due Date     Status");
 }
 
-void printBillRow(int b) {
-    cout << "  " << left << setw(7) << billNo[b] << setw(8) << billMember[b] << setw(18)
-         << fitText(getMemberName(billMember[b]), 18) << setw(10)
-         << fitText(getPlanName(billPlan[b]), 10) << setw(4) << billMonths[b] << right << setw(13)
-         << formatMoney(billTotal[b]) << "  " << left << setw(13) << prettyDate(billDue[b]);
-    printStatus(getBillStatusText(b), 9);
+// Prints one bill as a table row.
+void printBillRow(int billIndex) {
+    cout << "  " << left << setw(7) << billNo[billIndex] << setw(8) << billMember[billIndex] << setw(18)
+         << fitText(getMemberName(billMember[billIndex]), 18) << setw(10)
+         << fitText(getPlanName(billPlan[billIndex]), 10) << setw(4) << billMonths[billIndex] << right << setw(13)
+         << formatMoney(billTotal[billIndex]) << "  " << left << setw(13) << prettyDate(billDue[billIndex]);
+    printStatus(getBillStatusText(billIndex), 9);
     cout << endl;
 }
 
+// Decides if a bill belongs in the chosen list.
 // filter: 1 = all, 2 = paid, 3 = unpaid (not late), 4 = overdue
+bool billMatchesFilter(int billIndex, int filter) {
+    string status = getBillStatusText(billIndex);
+    switch (filter) {
+        case 1: return true;
+        case 2: return status == "PAID";
+        case 3: return status == "UNPAID";
+        case 4: return status == "OVERDUE";
+    }
+    return false;
+}
+
+// Lists all bills that match the filter, newest first, with their total.
 void listBills(int filter) {
     string titles[5] = {"", "All Bills", "Paid Bills", "Unpaid Bills", "Overdue Bills"};
     printHeader(titles[filter]);
     printBillHeading();
     int shown = 0;
     int sum = 0;
-    for (int i = billCount - 1; i >= 0; i--) {   // newest first
-        string status = getBillStatusText(i);
-        bool match = (filter == 1) || (filter == 2 && status == "PAID") ||
-                     (filter == 3 && status == "UNPAID") || (filter == 4 && status == "OVERDUE");
-        if (!match) {
+    for (int i = billCount - 1; i >= 0; i--) {   // last bill first
+        if (!billMatchesFilter(i, filter)) {
             continue;
         }
         if (!continueList(shown)) {
@@ -2041,7 +2276,9 @@ int showMemberBills(int memberIdValue) {
     printLine('-');
     setColor(COLOR_SUCCESS);
     cout << "  Total paid: " << formatMoney(paid);
-    setColor(pending > 0 ? COLOR_WARNING : COLOR_SUCCESS);
+    if (pending > 0) {
+        setColor(COLOR_WARNING);
+    }
     cout << "     Amount pending: " << formatMoney(pending) << endl;
     setColor(COLOR_NORMAL);
     return count;
@@ -2055,64 +2292,107 @@ int askForBill(string prompt, int onlyMemberId) {
         if (number == 0) {
             return -1;
         }
-        int b = findBillIndex(number);
-        if (b == -1 || (onlyMemberId > 0 && billMember[b] != onlyMemberId)) {
+        int billIndex = findBillIndex(number);
+        if (billIndex == -1 || (onlyMemberId > 0 && billMember[billIndex] != onlyMemberId)) {
             showError("Bill #" + intToStr(number) + " was not found. Try again or type 0.");
             continue;
         }
-        return b;
+        return billIndex;
     }
 }
 
-void revenueSummary() {
-    printHeader("Revenue Summary");
-    int collected = 0, pending = 0, overdue = 0, lateCollected = 0, discounts = 0, thisMonth = 0;
-    int paidCount = 0, pendingCount = 0, overdueCount = 0;
-    string monthPrefix = getToday().substr(0, 7);
+// Counts the bills with a status (PAID, UNPAID or OVERDUE).
+int countBills(string status) {
+    int count = 0;
     for (int i = 0; i < billCount; i++) {
-        discounts += billDiscount[i];
-        string status = getBillStatusText(i);
-        if (status == "PAID") {
-            collected += billTotal[i];
-            lateCollected += billLate[i];
-            paidCount++;
-            if (billPaidOn[i].substr(0, 7) == monthPrefix) {
-                thisMonth += billTotal[i];
-            }
-        } else if (status == "OVERDUE") {
-            overdue += billTotal[i];
-            overdueCount++;
-        } else {
-            pending += billTotal[i];
-            pendingCount++;
+        if (getBillStatusText(i) == status) {
+            count++;
         }
     }
-    printLabel("Total bills", intToStr(billCount));
-    printLabel("Collected", formatMoney(collected) + "  (" + intToStr(paidCount) + " bills)");
-    printLabel("Collected this month", formatMoney(thisMonth));
-    printLabel("Waiting (not late)", formatMoney(pending) + "  (" + intToStr(pendingCount) +
-                                         " bills)");
-    printLabel("Overdue", formatMoney(overdue) + "  (" + intToStr(overdueCount) + " bills)");
-    printLabel("Late fees collected", formatMoney(lateCollected));
-    printLabel("Discounts given", formatMoney(discounts));
-    cout << endl;
+    return count;
+}
+
+// Adds up the totals of the bills with a status (PAID, UNPAID or OVERDUE).
+int sumBills(string status) {
+    int sum = 0;
+    for (int i = 0; i < billCount; i++) {
+        if (getBillStatusText(i) == status) {
+            sum += billTotal[i];
+        }
+    }
+    return sum;
+}
+
+// Money received in the current month. A date like 2026-12-08 belongs to the
+// month when its first 7 characters ("2026-12") are the same as today's.
+int collectedThisMonth() {
+    string thisMonth = getToday().substr(0, 7);
+    int sum = 0;
+    for (int i = 0; i < billCount; i++) {
+        if (billStatus[i] == "PAID" && billPaidOn[i].substr(0, 7) == thisMonth) {
+            sum += billTotal[i];
+        }
+    }
+    return sum;
+}
+
+// Late fees that members have actually paid.
+int lateFeesCollected() {
+    int sum = 0;
+    for (int i = 0; i < billCount; i++) {
+        if (billStatus[i] == "PAID") {
+            sum += billLate[i];
+        }
+    }
+    return sum;
+}
+
+// Discounts given on all bills together.
+int totalDiscounts() {
+    int sum = 0;
+    for (int i = 0; i < billCount; i++) {
+        sum += billDiscount[i];
+    }
+    return sum;
+}
+
+// Table with the number of paid bills and the money collected for each plan.
+void showRevenueByPlan() {
     printSubTitle("Money collected by plan");
     printTableHeading("  Plan            Paid Bills         Collected");
-    for (int p = 0; p < planCount; p++) {
+    for (int planIndex = 0; planIndex < planCount; planIndex++) {
         int bills = 0;
         int amount = 0;
         for (int i = 0; i < billCount; i++) {
-            if (billPlan[i] == planId[p] && billStatus[i] == "PAID") {
+            if (billPlan[i] == planId[planIndex] && billStatus[i] == "PAID") {
                 bills++;
                 amount += billTotal[i];
             }
         }
-        cout << "  " << left << setw(16) << planName[p] << right << setw(10) << bills << setw(18)
-             << formatMoney(amount) << left << endl;
+        cout << "  " << left << setw(16) << planName[planIndex] << right << setw(10) << bills
+             << setw(18) << formatMoney(amount) << left << endl;
     }
+}
+
+// Admin option: one page with all the money totals of the gym.
+void revenueSummary() {
+    printHeader("Revenue Summary");
+    printLabel("Total bills", intToStr(billCount));
+    printLabel("Collected",
+               formatMoney(sumBills("PAID")) + "  (" + intToStr(countBills("PAID")) + " bills)");
+    printLabel("Collected this month", formatMoney(collectedThisMonth()));
+    printLabel("Waiting (not late)",
+               formatMoney(sumBills("UNPAID")) + "  (" + intToStr(countBills("UNPAID")) + " bills)");
+    printLabel("Overdue", formatMoney(sumBills("OVERDUE")) + "  (" +
+                              intToStr(countBills("OVERDUE")) + " bills)");
+    printLabel("Late fees collected", formatMoney(lateFeesCollected()));
+    printLabel("Discounts given", formatMoney(totalDiscounts()));
+    cout << endl;
+    showRevenueByPlan();
     pauseScreen();
 }
 
+// Admin option: changes the late fee used for bills that become late.
 void changeLateFee() {
     printHeader("Change Late Fee");
     printLabel("Current late fee", formatMoney(lateFeeAmount));
@@ -2140,29 +2420,92 @@ void changeLateFee() {
 // ============================================================================
 // SECTION 12 : RENEW / CHANGE MEMBERSHIP
 // ----------------------------------------------------------------------------
+
 // Same plan  : the new period starts when the current one ends (no days lost).
 // Other plan : the new plan starts today.
 // A new unpaid bill is created in both cases.
 // ============================================================================
 
-void renewMembership(int memberIndex, bool byAdmin) {
-    printHeader("Renew / Change Plan");
-    int idValue = memId[memberIndex];
-    printLabel("Member", intToStr(idValue) + " - " + memName[memberIndex]);
+// Shows the member's plan and due date before renewing.
+void showCurrentMembership(int memberIndex) {
+    printLabel("Member", intToStr(memId[memberIndex]) + " - " + memName[memberIndex]);
     printLabel("Current plan", getPlanName(memPlan[memberIndex]));
     printLabel("Membership ends", prettyDate(memExpiry[memberIndex]) + "  (" +
                                       daysLeftText(memExpiry[memberIndex]) + ")");
     cout << endl;
+}
 
-    int unpaid = findUnpaidBill(idValue);
-    if (unpaid != -1) {
-        showError("Bill #" + intToStr(billNo[unpaid]) + " of " + formatMoney(billTotal[unpaid]) +
-                  " is still unpaid.");
-        showInfo("Please pay it first, then renew.");
+// Rule: an old bill must be paid before renewing.
+// Shows the unpaid bill and returns true if there is one.
+bool hasUnpaidBill(int memberIndex) {
+    int billIndex = findUnpaidBill(memId[memberIndex]);
+    if (billIndex == -1) {
+        return false;
+    }
+    showError("Bill #" + intToStr(billNo[billIndex]) + " of " + formatMoney(billTotal[billIndex]) +
+              " is still unpaid.");
+    showInfo("Please pay it first, then renew.");
+    pauseScreen();
+    return true;
+}
+
+// Decides the first day of the new period.
+// Same plan that is still running: starts when the old one ends. Otherwise: today.
+string getRenewalStart(int memberIndex, int planIndex) {
+    bool samePlan = planId[planIndex] == memPlan[memberIndex];
+    if (samePlan && memExpiry[memberIndex] > getToday()) {
+        return memExpiry[memberIndex];
+    }
+    return getToday();
+}
+
+// Shows the new plan, dates and price so the user can check them.
+void showRenewalSummary(int memberIndex, int planIndex, int durationIndex) {
+    string newStart = getRenewalStart(memberIndex, planIndex);
+    string newExpiry = addMonths(newStart, DURATION_MONTHS[durationIndex]);
+    printHeader("Renew / Change Plan - Confirm");
+    printLabel("Member", intToStr(memId[memberIndex]) + " - " + memName[memberIndex]);
+    printLabel("New plan", planName[planIndex]);
+    printLabel("Duration", intToStr(DURATION_MONTHS[durationIndex]) + " month(s)");
+    printLabel("Starts on", prettyDate(newStart));
+    printLabel("Ends on", prettyDate(newExpiry));
+    printLabel("Amount to pay", formatMoney(durationPrice(planIndex, durationIndex)));
+    printLabel("Pay before", prettyDate(addDays(getToday(), GRACE_DAYS)));
+    if (planId[planIndex] != memPlan[memberIndex] && memExpiry[memberIndex] > getToday()) {
+        cout << endl;
+        showWarning("Changing plan starts the new plan today. Remaining days of the old plan are not carried over.");
+    }
+    cout << endl;
+}
+
+// Writes the new plan and dates into the member arrays.
+void updateMembership(int memberIndex, int planIndex, int durationIndex) {
+    string newStart = getRenewalStart(memberIndex, planIndex);
+    memPlan[memberIndex] = planId[planIndex];
+    memMonths[memberIndex] = DURATION_MONTHS[durationIndex];
+    memStart[memberIndex] = newStart;
+    memExpiry[memberIndex] = addMonths(newStart, DURATION_MONTHS[durationIndex]);
+}
+
+// Asks if the new bill should be paid now or later.
+void offerRenewalPayment(int billIndex, bool byAdmin) {
+    cout << endl;
+    if (confirmYesNo("Pay this bill now? (Y/N): ")) {
+        payBill(billIndex, byAdmin);
+    } else {
+        showInfo("Bill #" + intToStr(billNo[billIndex]) + " is saved as unpaid. Pay it before " +
+                 prettyDate(billDue[billIndex]) + ".");
         pauseScreen();
+    }
+}
+
+// The full renewal screen. Used by admins and by members (byAdmin = false).
+void renewMembership(int memberIndex, bool byAdmin) {
+    printHeader("Renew / Change Plan");
+    showCurrentMembership(memberIndex);
+    if (hasUnpaidBill(memberIndex)) {
         return;
     }
-
     int planIndex = choosePlan(memPlan[memberIndex]);
     if (planIndex < 0) {
         showCancelled();
@@ -2173,69 +2516,43 @@ void renewMembership(int memberIndex, bool byAdmin) {
         showCancelled();
         return;
     }
-
-    string today = getToday();
-    string newStart = today;
-    bool samePlan = planId[planIndex] == memPlan[memberIndex];
-    if (samePlan && memExpiry[memberIndex] > today) {
-        newStart = memExpiry[memberIndex];
-    }
-    string newExpiry = addMonths(newStart, DURATION_MONTHS[durationIndex]);
-    int total = durationAmount(planIndex, durationIndex) - durationDiscount(planIndex, durationIndex);
-
-    printHeader("Renew / Change Plan - Confirm");
-    printLabel("Member", intToStr(idValue) + " - " + memName[memberIndex]);
-    printLabel("New plan", planName[planIndex]);
-    printLabel("Duration", intToStr(DURATION_MONTHS[durationIndex]) + " month(s)");
-    printLabel("Starts on", prettyDate(newStart));
-    printLabel("Ends on", prettyDate(newExpiry));
-    printLabel("Amount to pay", formatMoney(total));
-    printLabel("Pay before", prettyDate(addDays(today, GRACE_DAYS)));
-    if (!samePlan && memExpiry[memberIndex] > today) {
-        cout << endl;
-        showWarning("Changing plan starts the new plan today. Remaining days of the old plan are not carried over.");
-    }
-    cout << endl;
+    showRenewalSummary(memberIndex, planIndex, durationIndex);
     if (!confirmYesNo("Create this bill? (Y/N): ")) {
         showCancelled();
         return;
     }
-    int b = createBill(idValue, planIndex, durationIndex);
-    if (b == -1) {
+    int billIndex = createBill(memId[memberIndex], planIndex, durationIndex);
+    if (billIndex == -1) {
         pauseScreen();
         return;
     }
-    memPlan[memberIndex] = planId[planIndex];
-    memMonths[memberIndex] = DURATION_MONTHS[durationIndex];
-    memStart[memberIndex] = newStart;
-    memExpiry[memberIndex] = newExpiry;
+    updateMembership(memberIndex, planIndex, durationIndex);
     if (saveBills() && saveMembers()) {
-        showSuccess("Membership updated. Bill #" + intToStr(billNo[b]) + " created.");
+        showSuccess("Membership updated. Bill #" + intToStr(billNo[billIndex]) + " created.");
     }
-    cout << endl;
-    if (confirmYesNo("Pay this bill now? (Y/N): ")) {
-        payBill(b, byAdmin);
-    } else {
-        showInfo("Bill #" + intToStr(billNo[b]) + " is saved as unpaid. Pay it before " +
-                 prettyDate(billDue[b]) + ".");
-        pauseScreen();
-    }
+    offerRenewalPayment(billIndex, byAdmin);
 }
 
+
+// ############################################################################
+// ############################################################################
+//   PART 4 OF 5 : ATTENDANCE AND MEMBER MANAGEMENT
+// ############################################################################
+// ############################################################################
 
 // ============================================================================
 // SECTION 13 : ATTENDANCE (CHECK IN / CHECK OUT)
 // ============================================================================
 
-// Checks the rules and records a check-in. Returns true on success.
-bool checkIn(int memberIndex) {
-    int idValue = memId[memberIndex];
-    if (findOpenVisit(idValue) != -1) {
-        showError(memName[memberIndex] + " is already checked in since " +
-                  attIn[findOpenVisit(idValue)] + ".");
+// Checks the rules for entering the gym. Shows the reason if the member is
+// refused. Returns true if the member may check in.
+bool canCheckIn(int memberIndex) {
+    int openVisit = findOpenVisit(memId[memberIndex]);
+    if (openVisit != -1) {
+        showError(memName[memberIndex] + " is already checked in since " + attIn[openVisit] + ".");
         return false;
     }
-    int overdue = findOverdueBill(idValue);
+    int overdue = findOverdueBill(memId[memberIndex]);
     if (overdue != -1) {
         showError("Check-in blocked: bill #" + intToStr(billNo[overdue]) + " of " +
                   formatMoney(billTotal[overdue]) + " was due on " +
@@ -2253,41 +2570,53 @@ bool checkIn(int memberIndex) {
         showError("Attendance storage is full.");
         return false;
     }
-    int a = attCount;
-    attNo[a] = nextAttendanceNo();
-    attMember[a] = idValue;
-    attDate[a] = getToday();
-    attIn[a] = getCurrentTime();
-    attOut[a] = "-";
+    return true;
+}
+
+// Checks a member in: adds a new visit with today's date and the current time.
+void checkIn(int memberIndex) {
+    if (!canCheckIn(memberIndex)) {
+        return;
+    }
+    int visitIndex = attCount;
+    attNo[visitIndex] = nextAttendanceNo();
+    attMember[visitIndex] = memId[memberIndex];
+    attDate[visitIndex] = getToday();
+    attIn[visitIndex] = getCurrentTime();
+    attOut[visitIndex] = "-";   // "-" means the member is still inside
     attCount++;
     if (!saveAttendance()) {
-        return false;
+        return;
     }
-    showSuccess(memName[memberIndex] + " checked in at " + attIn[a] + ". Have a great workout!");
+    showSuccess(memName[memberIndex] + " checked in at " + attIn[visitIndex] +
+                ". Have a great workout!");
     int days = daysBetween(getToday(), memExpiry[memberIndex]);
     if (days <= 7) {
         showWarning("Membership ends in " + intToStr(days) + " day(s). Please renew soon.");
     }
-    return true;
 }
 
-// Records a check-out. Returns true on success.
-bool checkOut(int memberIndex) {
-    int visit = findOpenVisit(memId[memberIndex]);
-    if (visit == -1) {
+// Minutes a member spent in the gym during one finished visit.
+int visitMinutes(int visitIndex) {
+    return timeToMinutes(attOut[visitIndex]) - timeToMinutes(attIn[visitIndex]);
+}
+
+// Checks a member out: writes the current time into the open visit.
+void checkOut(int memberIndex) {
+    int visitIndex = findOpenVisit(memId[memberIndex]);
+    if (visitIndex == -1) {
         showError(memName[memberIndex] + " is not checked in right now.");
-        return false;
+        return;
     }
-    attOut[visit] = getCurrentTime();
+    attOut[visitIndex] = getCurrentTime();
     if (!saveAttendance()) {
-        return false;
+        return;
     }
-    int minutes = timeToMinutes(attOut[visit]) - timeToMinutes(attIn[visit]);
-    showSuccess(memName[memberIndex] + " checked out at " + attOut[visit] + ". Time spent: " +
-                durationText(minutes) + ".");
-    return true;
+    showSuccess(memName[memberIndex] + " checked out at " + attOut[visitIndex] +
+                ". Time spent: " + durationText(visitMinutes(visitIndex)) + ".");
 }
 
+// Counts the members who are in the gym right now.
 int countMembersInside() {
     int count = 0;
     for (int i = 0; i < attCount; i++) {
@@ -2298,6 +2627,7 @@ int countMembersInside() {
     return count;
 }
 
+// Admin option: table of the members who have not checked out yet.
 void showWhoIsInside() {
     printHeader("Who Is In The Gym Now");
     printTableHeading("  Record  Member  Name                      Plan        Checked In  Time Inside");
@@ -2308,7 +2638,10 @@ void showWhoIsInside() {
             continue;
         }
         int memberIndex = findMemberIndex(attMember[i]);
-        string plan = (memberIndex == -1) ? "-" : getPlanName(memPlan[memberIndex]);
+        string plan = "-";
+        if (memberIndex != -1) {
+            plan = getPlanName(memPlan[memberIndex]);
+        }
         cout << "  " << left << setw(8) << attNo[i] << setw(8) << attMember[i] << setw(26)
              << fitText(getMemberName(attMember[i]), 26) << setw(12) << plan << setw(12)
              << attIn[i] << durationText(timeToMinutes(now) - timeToMinutes(attIn[i])) << endl;
@@ -2326,6 +2659,7 @@ void showWhoIsInside() {
     pauseScreen();
 }
 
+// Admin option: all visits on one date.
 void attendanceByDate() {
     printHeader("Attendance Log By Date");
     string date = readDate("Date (DD-MM-YYYY), Enter for today, 0 to cancel: ");
@@ -2351,9 +2685,8 @@ void attendanceByDate() {
             cout << setw(11) << "INSIDE" << "-" << endl;
             setColor(COLOR_NORMAL);
         } else {
-            int minutes = timeToMinutes(attOut[i]) - timeToMinutes(attIn[i]);
-            totalMinutes += minutes;
-            cout << setw(11) << attOut[i] << durationText(minutes) << endl;
+            totalMinutes += visitMinutes(i);
+            cout << setw(11) << attOut[i] << durationText(visitMinutes(i)) << endl;
         }
         shown++;
     }
@@ -2370,57 +2703,78 @@ void attendanceByDate() {
     pauseScreen();
 }
 
-// All visits of one member, newest first, with a short summary.
-void showMemberAttendance(int memberIdValue) {
-    printTableHeading("  Date          Check In  Check Out  Time Spent");
-    int shown = 0;
-    int visits = 0;
-    int thisMonth = 0;
+// Prints one visit as a table row: date, check in, check out, time spent.
+void printVisitRow(int visitIndex) {
+    cout << "  " << left << setw(14) << prettyDate(attDate[visitIndex]) << setw(10)
+         << attIn[visitIndex];
+    if (attOut[visitIndex] == "-") {
+        setColor(COLOR_SUCCESS);
+        cout << "INSIDE" << endl;
+        setColor(COLOR_NORMAL);
+    } else {
+        cout << setw(11) << attOut[visitIndex] << durationText(visitMinutes(visitIndex)) << endl;
+    }
+}
+
+// Counts all visits of one member.
+int countVisits(int memberIdValue) {
+    int count = 0;
+    for (int i = 0; i < attCount; i++) {
+        if (attMember[i] == memberIdValue) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Prints total visits, visits this month and the average time of one member.
+void showVisitSummary(int memberIdValue) {
+    string thisMonth = getToday().substr(0, 7);
+    int monthVisits = 0;
+    int finishedVisits = 0;
     int totalMinutes = 0;
-    int closedVisits = 0;
-    string monthPrefix = getToday().substr(0, 7);
-    for (int i = attCount - 1; i >= 0; i--) {
+    for (int i = 0; i < attCount; i++) {
         if (attMember[i] != memberIdValue) {
             continue;
         }
-        visits++;
-        if (attDate[i].substr(0, 7) == monthPrefix) {
-            thisMonth++;
+        if (attDate[i].substr(0, 7) == thisMonth) {
+            monthVisits++;
         }
-        int minutes = 0;
         if (attOut[i] != "-") {
-            minutes = timeToMinutes(attOut[i]) - timeToMinutes(attIn[i]);
-            totalMinutes += minutes;
-            closedVisits++;
+            finishedVisits++;
+            totalMinutes += visitMinutes(i);
         }
-        if (shown >= 0 && !continueList(shown)) {
-            shown = -1;   // stop printing rows but keep counting for the summary
-        }
-        if (shown >= 0) {
-            cout << "  " << left << setw(14) << prettyDate(attDate[i]) << setw(10) << attIn[i];
-            if (attOut[i] == "-") {
-                setColor(COLOR_SUCCESS);
-                cout << "INSIDE" << endl;
-                setColor(COLOR_NORMAL);
-            } else {
-                cout << setw(11) << attOut[i] << durationText(minutes) << endl;
-            }
-            shown++;
-        }
-    }
-    if (visits == 0) {
-        showInfo("No gym visits recorded yet.");
-        return;
     }
     setColor(COLOR_DIM);
     printLine('-');
     setColor(COLOR_BRIGHT);
-    cout << "  Total visits: " << visits << "     This month: " << thisMonth;
-    if (closedVisits > 0) {
-        cout << "     Average time: " << durationText(totalMinutes / closedVisits);
+    cout << "  Total visits: " << countVisits(memberIdValue) << "     This month: " << monthVisits;
+    if (finishedVisits > 0) {
+        cout << "     Average time: " << durationText(totalMinutes / finishedVisits);
     }
     cout << endl;
     setColor(COLOR_NORMAL);
+}
+
+// All visits of one member, newest first, with a short summary.
+void showMemberAttendance(int memberIdValue) {
+    printTableHeading("  Date          Check In  Check Out  Time Spent");
+    if (countVisits(memberIdValue) == 0) {
+        showInfo("No gym visits recorded yet.");
+        return;
+    }
+    int shown = 0;
+    for (int i = attCount - 1; i >= 0; i--) {   // last visit first
+        if (attMember[i] != memberIdValue) {
+            continue;
+        }
+        if (!continueList(shown)) {
+            break;
+        }
+        printVisitRow(i);
+        shown++;
+    }
+    showVisitSummary(memberIdValue);
 }
 
 
@@ -2431,6 +2785,7 @@ void showMemberAttendance(int memberIdValue) {
 // ----- Input with validation. "0" means cancel. Empty means "keep old value"
 // ----- when allowBlank is true (used while editing).
 
+// Reads a name and repeats until it is valid.
 string inputName(string prompt, bool allowBlank) {
     while (true) {
         string value = readLine(prompt);
@@ -2444,6 +2799,7 @@ string inputName(string prompt, bool allowBlank) {
     }
 }
 
+// Reads the gender as 1 or 2 and returns "Male" or "Female".
 string inputGender(bool allowBlank) {
     while (true) {
         string value = readLine("Gender (1 = Male, 2 = Female): ");
@@ -2460,6 +2816,7 @@ string inputGender(bool allowBlank) {
     }
 }
 
+// Reads a CNIC and repeats until it is valid and not used by another member.
 string inputCnic(string prompt, int skipIndex, bool allowBlank) {
     while (true) {
         string value = readLine(prompt);
@@ -2479,6 +2836,7 @@ string inputCnic(string prompt, int skipIndex, bool allowBlank) {
     }
 }
 
+// Reads a phone number and repeats until it is valid and not used already.
 string inputPhone(string prompt, int skipIndex, bool allowBlank) {
     while (true) {
         string value = readLine(prompt);
@@ -2498,6 +2856,7 @@ string inputPhone(string prompt, int skipIndex, bool allowBlank) {
     }
 }
 
+// Reads an email and repeats until it is valid and not used already.
 string inputEmail(string prompt, int skipIndex, bool allowBlank) {
     while (true) {
         string value = toLowerCase(readLine(prompt));
@@ -2517,6 +2876,7 @@ string inputEmail(string prompt, int skipIndex, bool allowBlank) {
     }
 }
 
+// Reads a password and repeats until it follows the password rule.
 string inputPassword(string prompt, bool allowBlank) {
     while (true) {
         string value = readLine(prompt);
@@ -2546,45 +2906,53 @@ int askForMember(string prompt) {
     }
 }
 
+// Prints the column titles of the member table.
 void printMemberHeading() {
     printTableHeading("  ID     Name                    Phone         Plan       Expiry        Status");
 }
 
-void printMemberRow(int m) {
-    cout << "  " << left << setw(7) << memId[m] << setw(24) << fitText(memName[m], 24) << setw(14)
-         << memPhone[m] << setw(11) << fitText(getPlanName(memPlan[m]), 11) << setw(14)
-         << prettyDate(memExpiry[m]);
-    printStatus(getMemberStatus(m), 10);
+// Prints one member as a table row.
+void printMemberRow(int memberIndex) {
+    cout << "  " << left << setw(7) << memId[memberIndex] << setw(24) << fitText(memName[memberIndex], 24) << setw(14)
+         << memPhone[memberIndex] << setw(11) << fitText(getPlanName(memPlan[memberIndex]), 11) << setw(14)
+         << prettyDate(memExpiry[memberIndex]);
+    printStatus(getMemberStatus(memberIndex), 10);
     cout << endl;
 }
 
-// Full profile: personal details, membership, features, bills, visits.
-void showMemberProfile(int m) {
-    string status = getMemberStatus(m);
+// Prints ID, name, gender, CNIC, phone, email and joining date.
+void showPersonalDetails(int memberIndex) {
     printSubTitle("Personal details");
-    printLabel("Member ID", intToStr(memId[m]));
-    printLabel("Name", memName[m]);
-    printLabel("Gender", memGender[m]);
-    printLabel("CNIC", memCnic[m]);
-    printLabel("Phone", memPhone[m]);
-    printLabel("Email", memEmail[m]);
-    printLabel("Member since", prettyDate(memJoin[m]));
+    printLabel("Member ID", intToStr(memId[memberIndex]));
+    printLabel("Name", memName[memberIndex]);
+    printLabel("Gender", memGender[memberIndex]);
+    printLabel("CNIC", memCnic[memberIndex]);
+    printLabel("Phone", memPhone[memberIndex]);
+    printLabel("Email", memEmail[memberIndex]);
+    printLabel("Member since", prettyDate(memJoin[memberIndex]));
     cout << endl;
+}
+
+// Prints plan, price, dates, status and what the plan includes.
+void showMembershipDetails(int memberIndex) {
     printSubTitle("Membership");
-    int planIndex = findPlanIndex(memPlan[m]);
-    printLabel("Plan", getPlanName(memPlan[m]) +
-                           (planIndex == -1 ? "" : "  (" + formatMoney(planPrice[planIndex]) +
-                                                       " per month)"));
-    printLabel("Duration", intToStr(memMonths[m]) + " month(s)");
-    printLabel("Started on", prettyDate(memStart[m]));
-    printLabel("Next due date", prettyDate(memExpiry[m]) + "  (" + daysLeftText(memExpiry[m]) +
-                                    ")");
+    int planIndex = findPlanIndex(memPlan[memberIndex]);
+    string planText = getPlanName(memPlan[memberIndex]);
+    if (planIndex != -1) {
+        planText += "  (" + formatMoney(planPrice[planIndex]) + " per month)";
+    }
+    printLabel("Plan", planText);
+    printLabel("Duration", intToStr(memMonths[memberIndex]) + " month(s)");
+    printLabel("Started on", prettyDate(memStart[memberIndex]));
+    printLabel("Next due date", prettyDate(memExpiry[memberIndex]) + "  (" +
+                                    daysLeftText(memExpiry[memberIndex]) + ")");
     setColor(COLOR_DIM);
     cout << "  " << left << setw(20) << "Status" << ": ";
-    printStatus(status, 10);
+    printStatus(getMemberStatus(memberIndex), 10);
     cout << endl;
-    if (findOpenVisit(memId[m]) != -1) {
-        printLabel("In gym", "Yes, since " + attIn[findOpenVisit(memId[m])]);
+    int openVisit = findOpenVisit(memId[memberIndex]);
+    if (openVisit != -1) {
+        printLabel("In gym", "Yes, since " + attIn[openVisit]);
     }
     if (planIndex != -1) {
         cout << endl;
@@ -2593,94 +2961,148 @@ void showMemberProfile(int m) {
     }
 }
 
-void registerMember() {
-    printHeader("Register New Member");
+// Full profile: personal details followed by the membership.
+void showMemberProfile(int memberIndex) {
+    showPersonalDetails(memberIndex);
+    showMembershipDetails(memberIndex);
+}
+
+// Checks that there is free space for one more member and one more bill.
+bool hasSpaceForNewMember() {
     if (memberCount >= MAX_MEMBERS) {
         showError("Member limit reached (" + intToStr(MAX_MEMBERS) + "). Delete old members first.");
-        pauseScreen();
-        return;
+        return false;
     }
     if (billCount >= MAX_BILLS) {
         showError("Bill storage is full. Cannot register new members.");
+        return false;
+    }
+    return true;
+}
+
+// Step 1: asks for the personal details and puts them in the first free place
+// of the member arrays. That place is not counted as a member until step 3
+// increases memberCount. Returns false if the admin typed 0 to cancel.
+bool readMemberDetails(int newIndex) {
+    memName[newIndex] = inputName("Full name               : ", false);
+    if (memName[newIndex] == "0") {
+        return false;
+    }
+    memGender[newIndex] = inputGender(false);
+    if (memGender[newIndex] == "0") {
+        return false;
+    }
+    memCnic[newIndex] = inputCnic("CNIC (12345-1234567-1)  : ", -1, false);
+    if (memCnic[newIndex] == "0") {
+        return false;
+    }
+    memPhone[newIndex] = inputPhone("Phone (03XXXXXXXXX)     : ", -1, false);
+    if (memPhone[newIndex] == "0") {
+        return false;
+    }
+    memEmail[newIndex] = inputEmail("Email                   : ", -1, false);
+    if (memEmail[newIndex] == "0") {
+        return false;
+    }
+    memPass[newIndex] = inputPassword("Password (letters+digits): ", false);
+    return memPass[newIndex] != "0";
+}
+
+// Step 2: shows everything once more before saving.
+void showNewMemberSummary(int newIndex, int planIndex, int durationIndex) {
+    string today = getToday();
+    string expiry = addMonths(today, DURATION_MONTHS[durationIndex]);
+    printHeader("Register New Member - Confirm");
+    printLabel("Name", memName[newIndex]);
+    printLabel("Gender", memGender[newIndex]);
+    printLabel("CNIC", memCnic[newIndex]);
+    printLabel("Phone", memPhone[newIndex]);
+    printLabel("Email", memEmail[newIndex]);
+    printLabel("Plan", planName[planIndex]);
+    printLabel("Duration", intToStr(DURATION_MONTHS[durationIndex]) + " month(s)");
+    printLabel("Membership", prettyDate(today) + "  to  " + prettyDate(expiry));
+    printLabel("First bill", formatMoney(durationPrice(planIndex, durationIndex)) +
+                                 "  (pay before " + prettyDate(addDays(today, GRACE_DAYS)) + ")");
+    cout << endl;
+}
+
+// Step 3: fills in the ID, plan and dates, then counts the new member.
+void addMember(int newIndex, int planIndex, int durationIndex) {
+    memId[newIndex] = nextMemberId();
+    memPlan[newIndex] = planId[planIndex];
+    memMonths[newIndex] = DURATION_MONTHS[durationIndex];
+    memStart[newIndex] = getToday();
+    memExpiry[newIndex] = addMonths(getToday(), DURATION_MONTHS[durationIndex]);
+    memJoin[newIndex] = getToday();
+    memberCount++;
+}
+
+// Step 4: asks if the first bill is paid now or later.
+void offerFirstPayment(int billIndex) {
+    if (confirmYesNo("Is the member paying the first bill now? (Y/N): ")) {
+        payBill(billIndex, true);
+    } else {
+        showInfo("Bill #" + intToStr(billNo[billIndex]) + " is saved as unpaid.");
+        pauseScreen();
+    }
+}
+
+// Admin option: registers a new member by calling the four steps above.
+void registerMember() {
+    printHeader("Register New Member");
+    if (!hasSpaceForNewMember()) {
         pauseScreen();
         return;
     }
     showInfo("Fill in the details below. Type 0 at any step to cancel.");
     cout << endl;
-    string name = inputName("Full name               : ", false);
-    if (name == "0") { showCancelled(); return; }
-    string gender = inputGender(false);
-    if (gender == "0") { showCancelled(); return; }
-    string cnic = inputCnic("CNIC (12345-1234567-1)  : ", -1, false);
-    if (cnic == "0") { showCancelled(); return; }
-    string phone = inputPhone("Phone (03XXXXXXXXX)     : ", -1, false);
-    if (phone == "0") { showCancelled(); return; }
-    string email = inputEmail("Email                   : ", -1, false);
-    if (email == "0") { showCancelled(); return; }
-    string password = inputPassword("Password (letters+digits): ", false);
-    if (password == "0") { showCancelled(); return; }
+    int newIndex = memberCount;
+    if (!readMemberDetails(newIndex)) {
+        showCancelled();
+        return;
+    }
     cout << endl;
-
     int planIndex = choosePlan(-1);
-    if (planIndex < 0) { showCancelled(); return; }
+    if (planIndex < 0) {
+        showCancelled();
+        return;
+    }
     int durationIndex = chooseDuration(planIndex);
-    if (durationIndex < 0) { showCancelled(); return; }
-
-    string today = getToday();
-    string expiry = addMonths(today, DURATION_MONTHS[durationIndex]);
-    int total = durationAmount(planIndex, durationIndex) - durationDiscount(planIndex, durationIndex);
-
-    printHeader("Register New Member - Confirm");
-    printLabel("Name", name);
-    printLabel("Gender", gender);
-    printLabel("CNIC", cnic);
-    printLabel("Phone", phone);
-    printLabel("Email", email);
-    printLabel("Plan", planName[planIndex]);
-    printLabel("Duration", intToStr(DURATION_MONTHS[durationIndex]) + " month(s)");
-    printLabel("Membership", prettyDate(today) + "  to  " + prettyDate(expiry));
-    printLabel("First bill", formatMoney(total) + "  (pay before " +
-                                 prettyDate(addDays(today, GRACE_DAYS)) + ")");
-    cout << endl;
+    if (durationIndex < 0) {
+        showCancelled();
+        return;
+    }
+    showNewMemberSummary(newIndex, planIndex, durationIndex);
     if (!confirmYesNo("Save this member? (Y/N): ")) {
         showCancelled();
         return;
     }
-
-    int m = memberCount;
-    memId[m] = nextMemberId();
-    memName[m] = name;
-    memGender[m] = gender;
-    memCnic[m] = cnic;
-    memPhone[m] = phone;
-    memEmail[m] = email;
-    memPass[m] = password;
-    memPlan[m] = planId[planIndex];
-    memMonths[m] = DURATION_MONTHS[durationIndex];
-    memStart[m] = today;
-    memExpiry[m] = expiry;
-    memJoin[m] = today;
-    memberCount++;
-    int b = createBill(memId[m], planIndex, durationIndex);
+    addMember(newIndex, planIndex, durationIndex);
+    int billIndex = createBill(memId[newIndex], planIndex, durationIndex);
     if (!saveMembers() || !saveBills()) {
         pauseScreen();
         return;
     }
     cout << endl;
-    showSuccess("Member registered. Member ID: " + intToStr(memId[m]));
-    showInfo("The member can log in with ID " + intToStr(memId[m]) + " or " + email +
-             " and the password.");
+    showSuccess("Member registered. Member ID: " + intToStr(memId[newIndex]));
+    showInfo("The member can log in with ID " + intToStr(memId[newIndex]) + " or " +
+             memEmail[newIndex] + " and the password.");
     cout << endl;
-    if (b == -1) {
-        pauseScreen();
-    } else if (confirmYesNo("Is the member paying the first bill now? (Y/N): ")) {
-        payBill(b, true);
-    } else {
-        showInfo("Bill #" + intToStr(billNo[b]) + " is saved as unpaid.");
-        pauseScreen();
-    }
+    offerFirstPayment(billIndex);
 }
 
+// Counts the members with a status (ACTIVE, EXPIRED or BLOCKED).
+int countMembers(string status) {
+    int count = 0;
+    for (int i = 0; i < memberCount; i++) {
+        if (getMemberStatus(i) == status) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Admin option: table of all members with the number of each status below it.
 void listAllMembers() {
     printHeader("All Members (" + intToStr(memberCount) + ")");
     if (memberCount == 0) {
@@ -2689,31 +3111,32 @@ void listAllMembers() {
         return;
     }
     printMemberHeading();
-    int active = 0, expired = 0, blocked = 0;
-    int shown = 0;
     for (int i = 0; i < memberCount; i++) {
-        string status = getMemberStatus(i);
-        if (status == "ACTIVE") active++;
-        else if (status == "EXPIRED") expired++;
-        else blocked++;
-    }
-    for (int i = 0; i < memberCount; i++) {
-        if (!continueList(shown)) {
+        if (!continueList(i)) {
             break;
         }
         printMemberRow(i);
-        shown++;
     }
     setColor(COLOR_DIM);
     printLine('-');
     setColor(COLOR_SUCCESS);
-    cout << "  Active: " << active;
+    cout << "  Active: " << countMembers("ACTIVE");
     setColor(COLOR_ERROR);
-    cout << "     Expired: " << expired << "     Blocked: " << blocked << endl;
+    cout << "     Expired: " << countMembers("EXPIRED") << "     Blocked: "
+         << countMembers("BLOCKED") << endl;
     setColor(COLOR_NORMAL);
     pauseScreen();
 }
 
+// True if the keyword is part of the member's name, CNIC, phone or email.
+bool memberMatches(int memberIndex, string keyword) {
+    return containsText(memName[memberIndex], keyword) ||
+           containsText(memCnic[memberIndex], keyword) ||
+           containsText(memPhone[memberIndex], keyword) ||
+           containsText(memEmail[memberIndex], keyword);
+}
+
+// Admin option: finds members by any part of their details.
 void searchMembers() {
     printHeader("Search Members");
     showInfo("Search by any part of a name, CNIC, phone number or email.");
@@ -2726,14 +3149,14 @@ void searchMembers() {
     printMemberHeading();
     int found = 0;
     for (int i = 0; i < memberCount; i++) {
-        if (containsText(memName[i], keyword) || containsText(memCnic[i], keyword) ||
-            containsText(memPhone[i], keyword) || containsText(memEmail[i], keyword)) {
-            if (!continueList(found)) {
-                break;
-            }
-            printMemberRow(i);
-            found++;
+        if (!memberMatches(i, keyword)) {
+            continue;
         }
+        if (!continueList(found)) {
+            break;
+        }
+        printMemberRow(i);
+        found++;
     }
     if (found == 0) {
         showInfo("No member matches your search.");
@@ -2747,70 +3170,87 @@ void searchMembers() {
     pauseScreen();
 }
 
+// Admin option: full profile, bills and visits of one member.
 void viewMemberById() {
     printHeader("Member Details");
-    int m = askForMember("Member ID (0 to cancel): ");
-    if (m == -1) {
+    int memberIndex = askForMember("Member ID (0 to cancel): ");
+    if (memberIndex == -1) {
         return;
     }
-    printHeader("Member Details - " + memName[m]);
-    showMemberProfile(m);
+    printHeader("Member Details - " + memName[memberIndex]);
+    showMemberProfile(memberIndex);
     cout << endl;
     printSubTitle("Bills");
-    showMemberBills(memId[m]);
+    showMemberBills(memId[memberIndex]);
     pauseScreen();
-    printHeader("Attendance - " + memName[m]);
-    showMemberAttendance(memId[m]);
+    printHeader("Attendance - " + memName[memberIndex]);
+    showMemberAttendance(memId[memberIndex]);
     pauseScreen();
 }
 
+// Shows the current details as a numbered list of things that can be edited.
+void showEditOptions(int memberIndex) {
+    printHeader("Edit Member - " + intToStr(memId[memberIndex]));
+    printLabel("1. Name", memName[memberIndex]);
+    printLabel("2. Gender", memGender[memberIndex]);
+    printLabel("3. CNIC", memCnic[memberIndex]);
+    printLabel("4. Phone", memPhone[memberIndex]);
+    printLabel("5. Email", memEmail[memberIndex]);
+    printLabel("6. Password", "(hidden)");
+    cout << endl;
+    showInfo("Plan changes are done from Membership Plans > Renew / Change Plan.");
+    printMenuOption(0, "Done");
+}
+
+// Asks for the new value of the chosen field and checks it.
+// Returns "" or "0" when nothing should change.
+string readNewValue(int field, int memberIndex) {
+    switch (field) {
+        case 1: return inputName("New name: ", true);
+        case 2: return inputGender(true);
+        case 3: return inputCnic("New CNIC: ", memberIndex, true);
+        case 4: return inputPhone("New phone: ", memberIndex, true);
+        case 5: return inputEmail("New email: ", memberIndex, true);
+        case 6: return inputPassword("New password: ", true);
+    }
+    return "";
+}
+
+// Puts the new value into the correct array.
+void storeNewValue(int field, int memberIndex, string value) {
+    switch (field) {
+        case 1: memName[memberIndex] = value; break;
+        case 2: memGender[memberIndex] = value; break;
+        case 3: memCnic[memberIndex] = value; break;
+        case 4: memPhone[memberIndex] = value; break;
+        case 5: memEmail[memberIndex] = value; break;
+        case 6: memPass[memberIndex] = value; break;
+    }
+}
+
+// Admin option: edits one field at a time until the admin chooses Done.
 void editMember() {
     printHeader("Edit Member");
-    int m = askForMember("Member ID to edit (0 to cancel): ");
-    if (m == -1) {
+    int memberIndex = askForMember("Member ID to edit (0 to cancel): ");
+    if (memberIndex == -1) {
         return;
     }
     while (true) {
-        printHeader("Edit Member - " + intToStr(memId[m]));
-        printLabel("1. Name", memName[m]);
-        printLabel("2. Gender", memGender[m]);
-        printLabel("3. CNIC", memCnic[m]);
-        printLabel("4. Phone", memPhone[m]);
-        printLabel("5. Email", memEmail[m]);
-        printLabel("6. Password", "(hidden)");
-        cout << endl;
-        showInfo("Plan changes are done from Membership Plans > Renew / Change Plan.");
-        printMenuOption(0, "Done");
-        int choice = readMenuChoice(6);
-        if (choice == 0) {
+        showEditOptions(memberIndex);
+        int field = readMenuChoice(6);
+        if (field == 0) {
             return;
         }
         cout << endl;
         showInfo("Press Enter without typing to keep the old value.");
-        string value;
-        switch (choice) {
-            case 1: value = inputName("New name: ", true); break;
-            case 2: value = inputGender(true); break;
-            case 3: value = inputCnic("New CNIC: ", m, true); break;
-            case 4: value = inputPhone("New phone: ", m, true); break;
-            case 5: value = inputEmail("New email: ", m, true); break;
-            case 6: value = inputPassword("New password: ", true); break;
-        }
+        string value = readNewValue(field, memberIndex);
         if (value == "" || value == "0") {
             showWarning("No change made.");
-            pauseScreen();
-            continue;
-        }
-        switch (choice) {
-            case 1: memName[m] = value; break;
-            case 2: memGender[m] = value; break;
-            case 3: memCnic[m] = value; break;
-            case 4: memPhone[m] = value; break;
-            case 5: memEmail[m] = value; break;
-            case 6: memPass[m] = value; break;
-        }
-        if (saveMembers()) {
-            showSuccess("Member updated and saved.");
+        } else {
+            storeNewValue(field, memberIndex, value);
+            if (saveMembers()) {
+                showSuccess("Member updated and saved.");
+            }
         }
         pauseScreen();
     }
@@ -2832,6 +3272,7 @@ void copyMember(int to, int from) {
     memJoin[to] = memJoin[from];
 }
 
+// Copies bill "from" into position "to" (used when deleting).
 void copyBill(int to, int from) {
     billNo[to] = billNo[from];
     billMember[to] = billMember[from];
@@ -2848,6 +3289,7 @@ void copyBill(int to, int from) {
     billMethod[to] = billMethod[from];
 }
 
+// Copies visit "from" into position "to" (used when deleting).
 void copyAttendance(int to, int from) {
     attNo[to] = attNo[from];
     attMember[to] = attMember[from];
@@ -2856,69 +3298,88 @@ void copyAttendance(int to, int from) {
     attOut[to] = attOut[from];
 }
 
-void deleteMember() {
-    printHeader("Delete Member");
-    int m = askForMember("Member ID to delete (0 to cancel): ");
-    if (m == -1) {
-        return;
-    }
-    int idValue = memId[m];
-    int billsOfMember = 0, unpaidOfMember = 0, visitsOfMember = 0;
+// Counts the bills of one member. With onlyUnpaid = true, paid bills are ignored.
+int countMemberBills(int memberIdValue, bool onlyUnpaid) {
+    int count = 0;
     for (int i = 0; i < billCount; i++) {
-        if (billMember[i] == idValue) {
-            billsOfMember++;
-            if (billStatus[i] == "UNPAID") {
-                unpaidOfMember++;
-            }
+        if (billMember[i] != memberIdValue) {
+            continue;
+        }
+        if (!onlyUnpaid || billStatus[i] == "UNPAID") {
+            count++;
         }
     }
-    for (int i = 0; i < attCount; i++) {
-        if (attMember[i] == idValue) {
-            visitsOfMember++;
-        }
-    }
+    return count;
+}
+
+// Shows what will be removed and warns the admin.
+void showDeleteWarning(int memberIndex) {
+    int idValue = memId[memberIndex];
+    int unpaid = countMemberBills(idValue, true);
     cout << endl;
-    printLabel("Member", intToStr(idValue) + " - " + memName[m]);
-    printLabel("Phone", memPhone[m]);
-    printLabel("Plan", getPlanName(memPlan[m]));
-    printLabel("Bills", intToStr(billsOfMember) + " (" + intToStr(unpaidOfMember) + " unpaid)");
-    printLabel("Gym visits", intToStr(visitsOfMember));
+    printLabel("Member", intToStr(idValue) + " - " + memName[memberIndex]);
+    printLabel("Phone", memPhone[memberIndex]);
+    printLabel("Plan", getPlanName(memPlan[memberIndex]));
+    printLabel("Bills", intToStr(countMemberBills(idValue, false)) + " (" + intToStr(unpaid) +
+                            " unpaid)");
+    printLabel("Gym visits", intToStr(countVisits(idValue)));
     cout << endl;
     showWarning("This removes the member together with all of their bills and visits.");
-    if (unpaidOfMember > 0) {
+    if (unpaid > 0) {
         showWarning("This member still has unpaid bills!");
     }
+}
+
+// Removes a member by moving everyone after them one place to the left.
+void removeMember(int memberIndex) {
+    for (int i = memberIndex; i < memberCount - 1; i++) {
+        copyMember(i, i + 1);
+    }
+    memberCount--;
+}
+
+// Removes all bills of one member. Bills of other members are moved to the
+// front of the array. "keep" is the next place to put a bill we want to keep.
+void removeBillsOf(int memberIdValue) {
+    int keep = 0;
+    for (int i = 0; i < billCount; i++) {
+        if (billMember[i] != memberIdValue) {
+            copyBill(keep, i);
+            keep++;
+        }
+    }
+    billCount = keep;
+}
+
+// Removes all visits of one member in the same way.
+void removeVisitsOf(int memberIdValue) {
+    int keep = 0;
+    for (int i = 0; i < attCount; i++) {
+        if (attMember[i] != memberIdValue) {
+            copyAttendance(keep, i);
+            keep++;
+        }
+    }
+    attCount = keep;
+}
+
+// Admin option: deletes a member after the word DELETE is typed.
+void deleteMember() {
+    printHeader("Delete Member");
+    int memberIndex = askForMember("Member ID to delete (0 to cancel): ");
+    if (memberIndex == -1) {
+        return;
+    }
+    showDeleteWarning(memberIndex);
     string answer = readLine("Type DELETE (in capitals) to confirm, anything else to cancel: ");
     if (answer != "DELETE") {
         showCancelled();
         return;
     }
-    // Shift the remaining members one place to the left.
-    for (int i = m; i < memberCount - 1; i++) {
-        copyMember(i, i + 1);
-    }
-    memberCount--;
-    // Keep only the bills and visits of other members.
-    int keep = 0;
-    for (int i = 0; i < billCount; i++) {
-        if (billMember[i] != idValue) {
-            if (keep != i) {
-                copyBill(keep, i);
-            }
-            keep++;
-        }
-    }
-    billCount = keep;
-    keep = 0;
-    for (int i = 0; i < attCount; i++) {
-        if (attMember[i] != idValue) {
-            if (keep != i) {
-                copyAttendance(keep, i);
-            }
-            keep++;
-        }
-    }
-    attCount = keep;
+    int idValue = memId[memberIndex];   // remember the ID before the member is removed
+    removeMember(memberIndex);
+    removeBillsOf(idValue);
+    removeVisitsOf(idValue);
     if (saveMembers() && saveBills() && saveAttendance()) {
         showSuccess("Member " + intToStr(idValue) + " and all related records were deleted.");
     }
@@ -2926,10 +3387,17 @@ void deleteMember() {
 }
 
 
+// ############################################################################
+// ############################################################################
+//   PART 5 OF 5 : DUE DATES, DASHBOARD, MENUS AND LOGIN
+// ############################################################################
+// ############################################################################
+
 // ============================================================================
 // SECTION 15 : DUE DATES AND ALERTS
 // ============================================================================
 
+// Admin option: members whose membership ends within 7 days.
 void membershipsEndingSoon() {
     printHeader("Memberships Ending In The Next 7 Days");
     printTableHeading("  ID     Name                    Phone         Plan       Ends On       Days Left");
@@ -2954,6 +3422,7 @@ void membershipsEndingSoon() {
     pauseScreen();
 }
 
+// Admin option: members whose membership has already ended.
 void expiredMemberships() {
     printHeader("Expired Memberships");
     printTableHeading("  ID     Name                    Phone         Plan       Ended On      Days Ago");
@@ -2980,6 +3449,7 @@ void expiredMemberships() {
     pauseScreen();
 }
 
+// Admin option: all overdue bills with the phone number to call.
 void overdueBillsReport() {
     printHeader("Overdue Bills (Members Blocked)");
     printTableHeading("  Bill#  Member  Name                    Phone              Total  Due Date     Late");
@@ -2991,7 +3461,10 @@ void overdueBillsReport() {
             continue;
         }
         int memberIndex = findMemberIndex(billMember[i]);
-        string phone = (memberIndex == -1) ? "-" : memPhone[memberIndex];
+        string phone = "-";
+        if (memberIndex != -1) {
+            phone = memPhone[memberIndex];
+        }
         cout << "  " << left << setw(7) << billNo[i] << setw(8) << billMember[i] << setw(24)
              << fitText(getMemberName(billMember[i]), 24) << setw(12) << phone << right
              << setw(13) << formatMoney(billTotal[i]) << "  " << left << setw(13)
@@ -3015,10 +3488,9 @@ void overdueBillsReport() {
     pauseScreen();
 }
 
-// All members sorted by due date (nearest first) using bubble sort.
-void allDueDatesSorted() {
-    printHeader("All Members By Due Date");
-    int order[MAX_MEMBERS];
+// Bubble sort: arranges member positions so the nearest due date comes first.
+// Only the "order" array is sorted, so the member arrays stay as they are.
+void sortByDueDate(int order[]) {
     for (int i = 0; i < memberCount; i++) {
         order[i] = i;
     }
@@ -3031,19 +3503,26 @@ void allDueDatesSorted() {
             }
         }
     }
+}
+
+// Admin option: all members sorted by due date, nearest first.
+void allDueDatesSorted() {
+    printHeader("All Members By Due Date");
+    int order[MAX_MEMBERS];
+    sortByDueDate(order);
     printTableHeading("  ID     Name                    Plan       Due Date      Remaining           Status");
-    int shown = 0;
-    for (int k = 0; k < memberCount; k++) {
-        int i = order[k];
-        if (!continueList(shown)) {
+    for (int position = 0; position < memberCount; position++) {
+        if (!continueList(position)) {
             break;
         }
-        cout << "  " << left << setw(7) << memId[i] << setw(24) << fitText(memName[i], 24)
-             << setw(11) << fitText(getPlanName(memPlan[i]), 11) << setw(14)
-             << prettyDate(memExpiry[i]) << setw(20) << daysLeftText(memExpiry[i]);
-        printStatus(getMemberStatus(i), 9);
+        int memberIndex = order[position];
+        cout << "  " << left << setw(7) << memId[memberIndex] << setw(24)
+             << fitText(memName[memberIndex], 24) << setw(11)
+             << fitText(getPlanName(memPlan[memberIndex]), 11) << setw(14)
+             << prettyDate(memExpiry[memberIndex]) << setw(20)
+             << daysLeftText(memExpiry[memberIndex]);
+        printStatus(getMemberStatus(memberIndex), 9);
         cout << endl;
-        shown++;
     }
     if (memberCount == 0) {
         showInfo("No members registered yet.");
@@ -3056,90 +3535,151 @@ void allDueDatesSorted() {
 // SECTION 16 : DASHBOARD AND ADMIN SETTINGS
 // ============================================================================
 
-void showDashboard() {
-    printHeader("Dashboard");
-    int active = 0, expired = 0, blocked = 0, endingSoon = 0;
-    string today = getToday();
+// Counts memberships that end within the next 7 days.
+int countEndingSoon() {
+    int count = 0;
     for (int i = 0; i < memberCount; i++) {
-        string status = getMemberStatus(i);
-        if (status == "ACTIVE") active++;
-        else if (status == "EXPIRED") expired++;
-        else blocked++;
-        int days = daysBetween(today, memExpiry[i]);
-        if (days >= 0 && days <= 7) endingSoon++;
-    }
-    int visitsToday = 0;
-    for (int i = 0; i < attCount; i++) {
-        if (attDate[i] == today) visitsToday++;
-    }
-    int unpaidCount = 0, unpaidSum = 0, overdueCount = 0, monthCollected = 0;
-    for (int i = 0; i < billCount; i++) {
-        if (billStatus[i] == "UNPAID") {
-            unpaidCount++;
-            unpaidSum += billTotal[i];
-            if (isBillOverdue(i)) overdueCount++;
-        } else if (billPaidOn[i].substr(0, 7) == today.substr(0, 7)) {
-            monthCollected += billTotal[i];
+        int days = daysBetween(getToday(), memExpiry[i]);
+        if (days >= 0 && days <= 7) {
+            count++;
         }
     }
+    return count;
+}
 
+// Counts the check-ins made today.
+int countVisitsToday() {
+    int count = 0;
+    for (int i = 0; i < attCount; i++) {
+        if (attDate[i] == getToday()) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Dashboard part 1: how many members of each kind.
+void showMemberNumbers() {
     printSubTitle("Members");
     printLabel("Total members", intToStr(memberCount));
-    printLabel("Active", intToStr(active));
-    printLabel("Expired", intToStr(expired));
-    printLabel("Blocked (overdue)", intToStr(blocked));
-    printLabel("Ending in 7 days", intToStr(endingSoon));
+    printLabel("Active", intToStr(countMembers("ACTIVE")));
+    printLabel("Expired", intToStr(countMembers("EXPIRED")));
+    printLabel("Blocked (overdue)", intToStr(countMembers("BLOCKED")));
+    printLabel("Ending in 7 days", intToStr(countEndingSoon()));
     cout << endl;
+}
+
+// Dashboard part 2: visits today.
+void showTodayNumbers() {
     printSubTitle("Today");
     printLabel("In the gym now", intToStr(countMembersInside()));
-    printLabel("Check-ins today", intToStr(visitsToday));
+    printLabel("Check-ins today", intToStr(countVisitsToday()));
     cout << endl;
+}
+
+// Dashboard part 3: money. Unpaid includes the overdue bills.
+void showMoneyNumbers() {
+    int unpaidCount = countBills("UNPAID") + countBills("OVERDUE");
+    int unpaidSum = sumBills("UNPAID") + sumBills("OVERDUE");
     printSubTitle("Money");
-    printLabel("Collected this month", formatMoney(monthCollected));
+    printLabel("Collected this month", formatMoney(collectedThisMonth()));
     printLabel("Unpaid bills", intToStr(unpaidCount) + "  (" + formatMoney(unpaidSum) + ")");
-    printLabel("Overdue bills", intToStr(overdueCount));
+    printLabel("Overdue bills", intToStr(countBills("OVERDUE")));
     cout << endl;
+}
+
+// Dashboard part 4: a small bar chart, one # for each member on the plan.
+void showPlanChart() {
     printSubTitle("Members per plan");
-    for (int p = 0; p < planCount; p++) {
+    for (int planIndex = 0; planIndex < planCount; planIndex++) {
         int count = 0;
         for (int i = 0; i < memberCount; i++) {
-            if (memPlan[i] == planId[p]) count++;
+            if (memPlan[i] == planId[planIndex]) {
+                count++;
+            }
         }
-        cout << "  " << left << setw(12) << planName[p] << right << setw(4) << count << "  ";
-        setColor(COLOR_SUCCESS);
         int barLength = count;
-        if (barLength > 50) barLength = 50;
+        if (barLength > 50) {
+            barLength = 50;   // keep the bar inside the screen
+        }
+        cout << "  " << left << setw(12) << planName[planIndex] << right << setw(4) << count << "  ";
+        setColor(COLOR_SUCCESS);
         cout << string(barLength, '#') << endl;
         setColor(COLOR_NORMAL);
     }
     cout << left;
+}
+
+// Admin option: one page with the most important numbers of the gym.
+void showDashboard() {
+    printHeader("Dashboard");
+    showMemberNumbers();
+    showTodayNumbers();
+    showMoneyNumbers();
+    showPlanChart();
     pauseScreen();
 }
 
-void changeAdminPassword(int a) {
-    printHeader("Change My Password");
+// Used by admins and members to change their own password.
+// Asks for the old password once and the new one twice.
+// Returns the new password, or "" if nothing should change.
+string readChangedPassword(string currentPassword) {
     string oldPassword = readLine("Current password (0 to cancel): ");
-    if (oldPassword == "0") { showCancelled(); return; }
-    if (oldPassword != adminPass[a]) {
+    if (oldPassword == "0") {
+        showCancelled();
+        return "";
+    }
+    if (oldPassword != currentPassword) {
         showError("The current password is wrong.");
         pauseScreen();
-        return;
+        return "";
     }
     string newPassword = inputPassword("New password: ", false);
-    if (newPassword == "0") { showCancelled(); return; }
+    if (newPassword == "0") {
+        showCancelled();
+        return "";
+    }
     string again = readLine("Type the new password again: ");
     if (again != newPassword) {
         showError("The two passwords do not match. Nothing was changed.");
         pauseScreen();
+        return "";
+    }
+    return newPassword;
+}
+
+// Admin option: changes the password of the admin who is logged in.
+void changeAdminPassword(int adminIndex) {
+    printHeader("Change My Password");
+    string newPassword = readChangedPassword(adminPass[adminIndex]);
+    if (newPassword == "") {
         return;
     }
-    adminPass[a] = newPassword;
+    adminPass[adminIndex] = newPassword;
     if (saveAdmins()) {
         showSuccess("Password changed.");
     }
     pauseScreen();
 }
 
+// Keeps asking until a correct and unused username is typed. Returns "0" to cancel.
+string readNewUsername() {
+    while (true) {
+        string username = readLine("Username (4 to 20 letters, digits or _): ");
+        if (username == "0") {
+            return "0";
+        }
+        if (!isValidUsername(username)) {
+            showError("Use 4 to 20 letters, digits or underscore.");
+        } else if (findAdminIndex(username) != -1) {
+            showError("This username is already taken.");
+        } else {
+            return username;
+        }
+    }
+}
+
+// Admin option: adds another admin account.
 void addAdmin() {
     printHeader("Add New Admin");
     if (adminCount >= MAX_ADMINS) {
@@ -3148,22 +3688,21 @@ void addAdmin() {
         return;
     }
     showInfo("Type 0 at any step to cancel.");
-    string username;
-    while (true) {
-        username = readLine("Username (4 to 20 letters, digits or _): ");
-        if (username == "0") { showCancelled(); return; }
-        if (!isValidUsername(username)) {
-            showError("Use 4 to 20 letters, digits or underscore.");
-        } else if (findAdminIndex(username) != -1) {
-            showError("This username is already taken.");
-        } else {
-            break;
-        }
+    string username = readNewUsername();
+    if (username == "0") {
+        showCancelled();
+        return;
     }
     string name = inputName("Full name: ", false);
-    if (name == "0") { showCancelled(); return; }
+    if (name == "0") {
+        showCancelled();
+        return;
+    }
     string password = inputPassword("Password: ", false);
-    if (password == "0") { showCancelled(); return; }
+    if (password == "0") {
+        showCancelled();
+        return;
+    }
     adminUser[adminCount] = username;
     adminName[adminCount] = name;
     adminPass[adminCount] = password;
@@ -3174,6 +3713,7 @@ void addAdmin() {
     pauseScreen();
 }
 
+// Admin option: table of all admin accounts (without passwords).
 void listAdmins() {
     printHeader("Admin Accounts");
     printTableHeading("  No.  Username              Full Name");
@@ -3188,6 +3728,7 @@ void listAdmins() {
 // SECTION 17 : ADMIN PANEL
 // ============================================================================
 
+// Menu: everything about members.
 void memberManagementMenu() {
     while (true) {
         printHeader("Member Management");
@@ -3210,6 +3751,16 @@ void memberManagementMenu() {
     }
 }
 
+// Asks for a member ID and opens the renewal screen for that member.
+void adminRenewMember() {
+    printHeader("Renew / Change a Member's Plan");
+    int memberIndex = askForMember("Member ID (0 to cancel): ");
+    if (memberIndex != -1) {
+        renewMembership(memberIndex, true);
+    }
+}
+
+// Menu: everything about membership plans.
 void plansMenu() {
     while (true) {
         printHeader("Membership Plans");
@@ -3224,19 +3775,43 @@ void plansMenu() {
             case 2: changePlanPrice(); break;
             case 3: editPlanFeatures(); break;
             case 4: addNewPlan(); break;
-            case 5: {
-                printHeader("Renew / Change a Member's Plan");
-                int m = askForMember("Member ID (0 to cancel): ");
-                if (m != -1) {
-                    renewMembership(m, true);
-                }
-                break;
-            }
+            case 5: adminRenewMember(); break;
             case 0: return;
         }
     }
 }
 
+// Asks for a member ID and shows all bills of that member.
+void adminMemberBills() {
+    printHeader("Bills of a Member");
+    int memberIndex = askForMember("Member ID (0 to cancel): ");
+    if (memberIndex != -1) {
+        printHeader("Bills of " + memName[memberIndex] + " (" + intToStr(memId[memberIndex]) + ")");
+        showMemberBills(memId[memberIndex]);
+        pauseScreen();
+    }
+}
+
+// Asks for a bill number and shows that bill.
+void adminViewBill() {
+    printHeader("View Bill");
+    int billIndex = askForBill("Bill number (0 to cancel): ", 0);
+    if (billIndex != -1) {
+        viewBillWithSaveOption(billIndex);
+        pauseScreen();
+    }
+}
+
+// Asks for a bill number and records its payment.
+void adminRecordPayment() {
+    printHeader("Record a Payment");
+    int billIndex = askForBill("Bill number to pay (0 to cancel): ", 0);
+    if (billIndex != -1) {
+        payBill(billIndex, true);
+    }
+}
+
+// Menu: everything about bills and money.
 void billingMenu() {
     while (true) {
         applyLateFees();
@@ -3251,42 +3826,55 @@ void billingMenu() {
         printMenuOption(8, "Revenue Summary");
         printMenuOption(9, "Change Late Fee  (now " + formatMoney(lateFeeAmount) + ")");
         printMenuOption(0, "Back");
-        int choice = readMenuChoice(9);
-        if (choice == 0) {
-            return;
-        }
-        if (choice >= 1 && choice <= 4) {
-            listBills(choice);
-        } else if (choice == 5) {
-            printHeader("Bills of a Member");
-            int m = askForMember("Member ID (0 to cancel): ");
-            if (m != -1) {
-                printHeader("Bills of " + memName[m] + " (" + intToStr(memId[m]) + ")");
-                showMemberBills(memId[m]);
-                pauseScreen();
-            }
-        } else if (choice == 6) {
-            printHeader("View Bill");
-            int b = askForBill("Bill number (0 to cancel): ", 0);
-            if (b != -1) {
-                viewBillWithSaveOption(b);
-                pauseScreen();
-            }
-        } else if (choice == 7) {
-            printHeader("Record a Payment");
-            int b = askForBill("Bill number to pay (0 to cancel): ", 0);
-            if (b != -1) {
-                payBill(b, true);
-            }
-        } else if (choice == 8) {
-            revenueSummary();
-        } else if (choice == 9) {
-            changeLateFee();
-            applyLateFees();
+        switch (readMenuChoice(9)) {
+            case 1: listBills(1); break;
+            case 2: listBills(2); break;
+            case 3: listBills(3); break;
+            case 4: listBills(4); break;
+            case 5: adminMemberBills(); break;
+            case 6: adminViewBill(); break;
+            case 7: adminRecordPayment(); break;
+            case 8: revenueSummary(); break;
+            case 9: changeLateFee(); break;
+            case 0: return;
         }
     }
 }
 
+// Front desk check-in: asks for the member ID.
+void adminCheckIn() {
+    printHeader("Check In");
+    int memberIndex = askForMember("Member ID (0 to cancel): ");
+    if (memberIndex != -1) {
+        cout << endl;
+        checkIn(memberIndex);
+        pauseScreen();
+    }
+}
+
+// Front desk check-out: asks for the member ID.
+void adminCheckOut() {
+    printHeader("Check Out");
+    int memberIndex = askForMember("Member ID (0 to cancel): ");
+    if (memberIndex != -1) {
+        cout << endl;
+        checkOut(memberIndex);
+        pauseScreen();
+    }
+}
+
+// Asks for a member ID and shows all visits of that member.
+void adminMemberAttendance() {
+    printHeader("Attendance History");
+    int memberIndex = askForMember("Member ID (0 to cancel): ");
+    if (memberIndex != -1) {
+        printHeader("Attendance - " + memName[memberIndex] + " (" + intToStr(memId[memberIndex]) + ")");
+        showMemberAttendance(memId[memberIndex]);
+        pauseScreen();
+    }
+}
+
+// Menu: everything about gym visits.
 void attendanceMenu() {
     while (true) {
         closeOldVisits();
@@ -3299,38 +3887,18 @@ void attendanceMenu() {
         printMenuOption(4, "Attendance Log By Date");
         printMenuOption(5, "Attendance History of a Member");
         printMenuOption(0, "Back");
-        int choice = readMenuChoice(5);
-        if (choice == 0) {
-            return;
-        }
-        if (choice == 1 || choice == 2) {
-            printHeader(choice == 1 ? "Check In" : "Check Out");
-            int m = askForMember("Member ID (0 to cancel): ");
-            if (m != -1) {
-                cout << endl;
-                if (choice == 1) {
-                    checkIn(m);
-                } else {
-                    checkOut(m);
-                }
-                pauseScreen();
-            }
-        } else if (choice == 3) {
-            showWhoIsInside();
-        } else if (choice == 4) {
-            attendanceByDate();
-        } else if (choice == 5) {
-            printHeader("Attendance History");
-            int m = askForMember("Member ID (0 to cancel): ");
-            if (m != -1) {
-                printHeader("Attendance - " + memName[m] + " (" + intToStr(memId[m]) + ")");
-                showMemberAttendance(memId[m]);
-                pauseScreen();
-            }
+        switch (readMenuChoice(5)) {
+            case 1: adminCheckIn(); break;
+            case 2: adminCheckOut(); break;
+            case 3: showWhoIsInside(); break;
+            case 4: attendanceByDate(); break;
+            case 5: adminMemberAttendance(); break;
+            case 0: return;
         }
     }
 }
 
+// Menu: due date reports.
 void dueDatesMenu() {
     while (true) {
         applyLateFees();
@@ -3350,7 +3918,8 @@ void dueDatesMenu() {
     }
 }
 
-void adminSettingsMenu(int a) {
+// Menu: admin password and admin accounts.
+void adminSettingsMenu(int adminIndex) {
     while (true) {
         printHeader("Admin Settings");
         printMenuOption(1, "Change My Password");
@@ -3358,7 +3927,7 @@ void adminSettingsMenu(int a) {
         printMenuOption(3, "View Admin Accounts");
         printMenuOption(0, "Back");
         switch (readMenuChoice(3)) {
-            case 1: changeAdminPassword(a); break;
+            case 1: changeAdminPassword(adminIndex); break;
             case 2: addAdmin(); break;
             case 3: listAdmins(); break;
             case 0: return;
@@ -3366,22 +3935,24 @@ void adminSettingsMenu(int a) {
     }
 }
 
-void adminPanel(int a) {
+// Prints the welcome line and quick numbers at the top of the admin panel.
+void showAdminWelcome(int adminIndex) {
+    setColor(COLOR_BRIGHT);
+    cout << "  Welcome, " << adminName[adminIndex] << " (" << adminUser[adminIndex] << ")" << endl;
+    setColor(COLOR_DIM);
+    cout << "  Members: " << memberCount << "   |   In gym now: " << countMembersInside()
+         << "   |   Overdue bills: " << countBills("OVERDUE") << endl;
+    cout << endl;
+    setColor(COLOR_NORMAL);
+}
+
+// Main menu of an admin. Runs until the admin logs out.
+void adminPanel(int adminIndex) {
     while (true) {
         applyLateFees();
         closeOldVisits();
         printHeader("Admin Panel");
-        setColor(COLOR_BRIGHT);
-        cout << "  Welcome, " << adminName[a] << " (" << adminUser[a] << ")" << endl;
-        setColor(COLOR_DIM);
-        int overdue = 0;
-        for (int i = 0; i < billCount; i++) {
-            if (isBillOverdue(i)) overdue++;
-        }
-        cout << "  Members: " << memberCount << "   |   In gym now: " << countMembersInside()
-             << "   |   Overdue bills: " << overdue << endl
-             << endl;
-        setColor(COLOR_NORMAL);
+        showAdminWelcome(adminIndex);
         printMenuOption(1, "Dashboard");
         printMenuOption(2, "Member Management");
         printMenuOption(3, "Membership Plans");
@@ -3397,9 +3968,9 @@ void adminPanel(int a) {
             case 4: billingMenu(); break;
             case 5: attendanceMenu(); break;
             case 6: dueDatesMenu(); break;
-            case 7: adminSettingsMenu(a); break;
+            case 7: adminSettingsMenu(adminIndex); break;
             case 0:
-                showSuccess("Logged out. Goodbye, " + adminName[a] + "!");
+                showSuccess("Logged out. Goodbye, " + adminName[adminIndex] + "!");
                 pauseScreen();
                 return;
         }
@@ -3411,31 +3982,33 @@ void adminPanel(int a) {
 // SECTION 18 : MEMBER PANEL
 // ============================================================================
 
-void memberMyBills(int m) {
+// Member option: shows the member's bills and opens one in detail.
+void memberMyBills(int memberIndex) {
     while (true) {
         printHeader("My Bills");
-        int count = showMemberBills(memId[m]);
+        int count = showMemberBills(memId[memberIndex]);
         if (count == 0) {
             pauseScreen();
             return;
         }
         cout << endl;
-        int b = askForBill("Bill number to see full details (0 to go back): ", memId[m]);
-        if (b == -1) {
+        int billIndex = askForBill("Bill number to see full details (0 to go back): ", memId[memberIndex]);
+        if (billIndex == -1) {
             return;
         }
-        printHeader("Bill #" + intToStr(billNo[b]));
-        viewBillWithSaveOption(b);
+        printHeader("Bill #" + intToStr(billNo[billIndex]));
+        viewBillWithSaveOption(billIndex);
         pauseScreen();
     }
 }
 
-void memberPayBill(int m) {
+// Member option: shows unpaid bills and pays one of them.
+void memberPayBill(int memberIndex) {
     printHeader("Pay a Bill");
     int unpaid = 0;
     printBillHeading();
     for (int i = 0; i < billCount; i++) {
-        if (billMember[i] == memId[m] && billStatus[i] == "UNPAID") {
+        if (billMember[i] == memId[memberIndex] && billStatus[i] == "UNPAID") {
             printBillRow(i);
             unpaid++;
         }
@@ -3446,133 +4019,142 @@ void memberPayBill(int m) {
         return;
     }
     cout << endl;
-    int b = askForBill("Bill number to pay (0 to cancel): ", memId[m]);
-    if (b == -1) {
+    int billIndex = askForBill("Bill number to pay (0 to cancel): ", memId[memberIndex]);
+    if (billIndex == -1) {
         return;
     }
-    payBill(b, false);
+    payBill(billIndex, false);
 }
 
-void memberCheckInOut(int m) {
+// Member option: checks in if outside, or checks out if inside.
+void memberCheckInOut(int memberIndex) {
     printHeader("Check In / Check Out");
-    int visit = findOpenVisit(memId[m]);
+    int visit = findOpenVisit(memId[memberIndex]);
     if (visit == -1) {
         showInfo("You are not in the gym right now.");
         cout << endl;
         if (confirmYesNo("Check in now? (Y/N): ")) {
             cout << endl;
-            checkIn(m);
+            checkIn(memberIndex);
         }
     } else {
         showInfo("You checked in at " + attIn[visit] + ".");
         cout << endl;
         if (confirmYesNo("Check out now? (Y/N): ")) {
             cout << endl;
-            checkOut(m);
+            checkOut(memberIndex);
         }
     }
     pauseScreen();
 }
 
-void memberChangePassword(int m) {
+// Member option: changes the member's own password.
+void memberChangePassword(int memberIndex) {
     printHeader("Change Password");
-    string oldPassword = readLine("Current password (0 to cancel): ");
-    if (oldPassword == "0") { showCancelled(); return; }
-    if (oldPassword != memPass[m]) {
-        showError("The current password is wrong.");
-        pauseScreen();
+    string newPassword = readChangedPassword(memPass[memberIndex]);
+    if (newPassword == "") {
         return;
     }
-    string newPassword = inputPassword("New password: ", false);
-    if (newPassword == "0") { showCancelled(); return; }
-    string again = readLine("Type the new password again: ");
-    if (again != newPassword) {
-        showError("The two passwords do not match. Nothing was changed.");
-        pauseScreen();
-        return;
-    }
-    memPass[m] = newPassword;
+    memPass[memberIndex] = newPassword;
     if (saveMembers()) {
         showSuccess("Password changed. Use the new password next time you log in.");
     }
     pauseScreen();
 }
 
-void memberPanel(int memberIdValue) {
+// Member option: shows the member's own personal details.
+void memberMyProfile(int memberIndex) {
+    printHeader("My Profile");
+    showPersonalDetails(memberIndex);
+    showInfo("To change your details please visit the front desk.");
+    pauseScreen();
+}
+
+// Member option: shows the membership and what the plan includes.
+void memberMyMembership(int memberIndex) {
+    printHeader("My Membership");
+    showMemberProfile(memberIndex);
+    pauseScreen();
+}
+
+// Member option: shows all visits of the member.
+void memberMyAttendance(int memberIndex) {
+    printHeader("My Attendance History");
+    showMemberAttendance(memId[memberIndex]);
+    pauseScreen();
+}
+
+// Reminds the member about an unpaid or overdue bill.
+void showBillReminder(int memberIndex) {
+    int unpaid = findUnpaidBill(memId[memberIndex]);
+    if (unpaid == -1) {
+        return;
+    }
+    string billText = "Bill #" + intToStr(billNo[unpaid]) + " of " + formatMoney(billTotal[unpaid]);
+    if (isBillOverdue(unpaid)) {
+        showError(billText + " is overdue. Check-in is blocked until it is paid.");
+    } else {
+        showWarning(billText + " is due on " + prettyDate(billDue[unpaid]) + ".");
+    }
+}
+
+// Prints name, plan, due date, status and reminders at the top of the panel.
+void showMemberWelcome(int memberIndex) {
+    setColor(COLOR_BRIGHT);
+    cout << "  Welcome, " << memName[memberIndex] << "  (Member ID " << memId[memberIndex] << ")"
+         << endl;
+    setColor(COLOR_DIM);
+    cout << "  Plan: " << getPlanName(memPlan[memberIndex]) << "   |   Due date: "
+         << prettyDate(memExpiry[memberIndex]) << " (" << daysLeftText(memExpiry[memberIndex])
+         << ")   |   ";
+    printStatus(getMemberStatus(memberIndex), 8);
+    cout << endl;
+    int openVisit = findOpenVisit(memId[memberIndex]);
+    if (openVisit != -1) {
+        showSuccess("You are checked in since " + attIn[openVisit] + ".");
+    }
+    showBillReminder(memberIndex);
+    cout << endl;
+}
+
+// Prints the options of the member panel. Option 6 changes with the situation.
+void showMemberOptions(int memberIndex) {
+    printMenuOption(1, "My Profile");
+    printMenuOption(2, "My Membership and What Is Included");
+    printMenuOption(3, "My Bills");
+    printMenuOption(4, "Pay a Bill");
+    printMenuOption(5, "Renew / Change Plan");
+    if (findOpenVisit(memId[memberIndex]) == -1) {
+        printMenuOption(6, "Check In");
+    } else {
+        printMenuOption(6, "Check Out");
+    }
+    printMenuOption(7, "My Attendance History");
+    printMenuOption(8, "Change Password");
+    printMenuOption(9, "View All Plans");
+    printMenuOption(0, "Logout");
+}
+
+// Main menu of a member. Runs until the member logs out.
+void memberPanel(int memberIndex) {
     while (true) {
         applyLateFees();
         closeOldVisits();
-        int m = findMemberIndex(memberIdValue);
-        if (m == -1) {
-            return;   // member no longer exists
-        }
         printHeader("Member Panel");
-        setColor(COLOR_BRIGHT);
-        cout << "  Welcome, " << memName[m] << "  (Member ID " << memId[m] << ")" << endl;
-        setColor(COLOR_DIM);
-        cout << "  Plan: " << getPlanName(memPlan[m]) << "   |   Due date: "
-             << prettyDate(memExpiry[m]) << " (" << daysLeftText(memExpiry[m]) << ")   |   ";
-        printStatus(getMemberStatus(m), 8);
-        cout << endl;
-        int visit = findOpenVisit(memId[m]);
-        if (visit != -1) {
-            showSuccess("You are checked in since " + attIn[visit] + ".");
-        }
-        int unpaid = findUnpaidBill(memId[m]);
-        if (unpaid != -1) {
-            if (isBillOverdue(unpaid)) {
-                showError("Bill #" + intToStr(billNo[unpaid]) + " of " + formatMoney(billTotal[unpaid]) +
-                          " is overdue. Check-in is blocked until it is paid.");
-            } else {
-                showWarning("Bill #" + intToStr(billNo[unpaid]) + " of " +
-                            formatMoney(billTotal[unpaid]) + " is due on " +
-                            prettyDate(billDue[unpaid]) + ".");
-            }
-        }
-        cout << endl;
-        printMenuOption(1, "My Profile");
-        printMenuOption(2, "My Membership and What Is Included");
-        printMenuOption(3, "My Bills");
-        printMenuOption(4, "Pay a Bill");
-        printMenuOption(5, "Renew / Change Plan");
-        printMenuOption(6, visit == -1 ? "Check In" : "Check Out");
-        printMenuOption(7, "My Attendance History");
-        printMenuOption(8, "Change Password");
-        printMenuOption(9, "View All Plans");
-        printMenuOption(0, "Logout");
+        showMemberWelcome(memberIndex);
+        showMemberOptions(memberIndex);
         switch (readMenuChoice(9)) {
-            case 1:
-                printHeader("My Profile");
-                printSubTitle("Personal details");
-                printLabel("Member ID", intToStr(memId[m]));
-                printLabel("Name", memName[m]);
-                printLabel("Gender", memGender[m]);
-                printLabel("CNIC", memCnic[m]);
-                printLabel("Phone", memPhone[m]);
-                printLabel("Email", memEmail[m]);
-                printLabel("Member since", prettyDate(memJoin[m]));
-                cout << endl;
-                showInfo("To change your details please visit the front desk.");
-                pauseScreen();
-                break;
-            case 2:
-                printHeader("My Membership");
-                showMemberProfile(m);
-                pauseScreen();
-                break;
-            case 3: memberMyBills(m); break;
-            case 4: memberPayBill(m); break;
-            case 5: renewMembership(m, false); break;
-            case 6: memberCheckInOut(m); break;
-            case 7:
-                printHeader("My Attendance History");
-                showMemberAttendance(memId[m]);
-                pauseScreen();
-                break;
-            case 8: memberChangePassword(m); break;
+            case 1: memberMyProfile(memberIndex); break;
+            case 2: memberMyMembership(memberIndex); break;
+            case 3: memberMyBills(memberIndex); break;
+            case 4: memberPayBill(memberIndex); break;
+            case 5: renewMembership(memberIndex, false); break;
+            case 6: memberCheckInOut(memberIndex); break;
+            case 7: memberMyAttendance(memberIndex); break;
+            case 8: memberChangePassword(memberIndex); break;
             case 9: showPlansDetailed(); pauseScreen(); break;
             case 0:
-                showSuccess("Logged out. See you at the gym, " + memName[m] + "!");
+                showSuccess("Logged out. See you at the gym, " + memName[memberIndex] + "!");
                 pauseScreen();
                 return;
         }
@@ -3584,6 +4166,7 @@ void memberPanel(int memberIdValue) {
 // SECTION 19 : LOGIN SCREENS AND MAIN MENU
 // ============================================================================
 
+// Admin login screen. Allows 3 attempts.
 void adminLogin() {
     for (int attempt = 1; attempt <= 3; attempt++) {
         printHeader("Admin Login");
@@ -3596,11 +4179,11 @@ void adminLogin() {
             return;
         }
         string password = readLine("Password                : ");
-        int a = findAdminIndex(username);
-        if (a != -1 && adminPass[a] == password) {
+        int adminIndex = findAdminIndex(username);
+        if (adminIndex != -1 && adminPass[adminIndex] == password) {
             showSuccess("Login successful.");
             pauseScreen();
-            adminPanel(a);
+            adminPanel(adminIndex);
             return;
         }
         showError("Wrong username or password.");
@@ -3611,6 +4194,15 @@ void adminLogin() {
     pauseScreen();
 }
 
+// Finds a member by ID (only digits) or by email. Returns the index or -1.
+int findMemberByLogin(string login) {
+    if (isAllDigits(login)) {
+        return findMemberIndex(strToInt(login));
+    }
+    return findMemberByEmail(login, -1);
+}
+
+// Member login screen. Allows 3 attempts.
 void memberLogin() {
     for (int attempt = 1; attempt <= 3; attempt++) {
         printHeader("Member Login");
@@ -3623,16 +4215,11 @@ void memberLogin() {
             return;
         }
         string password = readLine("Password                         : ");
-        int m = -1;
-        if (isAllDigits(login)) {
-            m = findMemberIndex(strToInt(login));
-        } else {
-            m = findMemberByEmail(login, -1);
-        }
-        if (m != -1 && memPass[m] == password) {
+        int memberIndex = findMemberByLogin(login);
+        if (memberIndex != -1 && memPass[memberIndex] == password) {
             showSuccess("Login successful.");
             pauseScreen();
-            memberPanel(memId[m]);
+            memberPanel(memberIndex);
             return;
         }
         showError("Wrong member ID / email or password.");
@@ -3643,6 +4230,7 @@ void memberLogin() {
     pauseScreen();
 }
 
+// Shows gym address, timings and plan prices.
 void showAbout() {
     printHeader("About Vytron Fitness");
     printLabel("Address", "Plot 21, Main Boulevard, Gulberg III, Lahore");
@@ -3661,6 +4249,7 @@ void showAbout() {
     pauseScreen();
 }
 
+// First menu of the program. Runs until the user chooses Exit.
 void mainMenu() {
     while (true) {
         printHeader("Main Menu");
@@ -3691,6 +4280,7 @@ void mainMenu() {
 // SECTION 20 : MAIN
 // ============================================================================
 
+// The program starts here: load the files, update late fees and old visits, open the menu.
 int main() {
     SetConsoleTitleA("Vytron Fitness - Gym Membership Manager");
     setColor(COLOR_NORMAL);

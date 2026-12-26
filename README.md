@@ -4,8 +4,8 @@ A console based gym management system written in C++ for a Programming Fundament
 It manages members, membership plans, bills, payments, due dates and daily check-in / check-out.
 All data is saved in text files.
 
-The whole program is **one file**: `VytronGym.cpp`, divided into 20 clearly marked sections
-(search for `SECTION` inside the file).
+The whole program is **one file**: `VytronGym.cpp`, divided into 5 parts and 20 clearly marked sections
+(search for `PART` or `SECTION` inside the file).
 
 It only uses PF topics: loops, if/else, switch, 1D arrays, functions, strings, `iomanip`, `fstream`,
 `ctime` and `windows.h` (for colors). No classes, structs, pointers, vectors or 2D arrays.

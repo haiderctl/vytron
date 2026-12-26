@@ -403,7 +403,7 @@
   <p><code>int</code> for IDs, prices and counts, <code>string</code> for text, <code>bool</code> for yes/no results and <code>char</code> for single characters. Fixed values such as the maximum number of members, the grace period (7 days) and the file names are written once as <code>const</code> at the top, so they are easy to change.</p>
 
   <h3>13.3 Conditional statements</h3>
-  <p><code>if</code>, <code>else if</code> and <code>else</code> make all decisions: checking login details, checking input, deciding a member's status (ACTIVE, EXPIRED or BLOCKED) and whether check-in is allowed. <code>switch</code> handles menu choices. The <code>? :</code> operator picks short text, for example "month" or "months".</p>
+  <p><code>if</code>, <code>else if</code> and <code>else</code> make all decisions: checking login details, checking input, deciding a member's status (ACTIVE, EXPIRED or BLOCKED) and whether check-in is allowed. <code>switch</code> handles menu choices.</p>
 
   <h3>13.4 Loops</h3>
   <ul>
@@ -426,7 +426,7 @@
 <!-- ======================= 13 cont ======================= -->
 <div class="page">
   <h3>13.6 Functions</h3>
-  <p>The program is split into more than 170 small functions. Each one does one job, which keeps the code short and easy to follow. Examples:</p>
+  <p>The program is split into about 250 small functions. Each one does one job, which keeps the code short and easy to follow. Examples:</p>
   <table class="t">
     <tr><th style="width:34%">Function</th><th>Job</th></tr>
     <tr><td><code>readInt(prompt, min, max)</code></td><td>Keeps asking until a valid number in the range is typed</td></tr>
@@ -475,23 +475,28 @@ file.close();</pre>
 <!-- ======================= 14, 15, 16 ======================= -->
 <div class="page">
   <h2 style="page-break-before: always; break-before: page;"><span class="section-no">14</span>Structure of the Code</h2>
-  <p>The whole project is <b>one file</b>, <code>VytronGym.cpp</code>. It is divided into clearly marked sections so each feature is easy to find:</p>
+  <p>The whole project is <b>one file</b>, <code>VytronGym.cpp</code>. It is divided into 5 parts and 20 clearly marked sections so each feature is easy to find:</p>
   <table class="t">
     <tr><th style="width:14%">Section</th><th>Contents</th></tr>
+    <tr><td colspan="2"><b>Part 1: Libraries, data, text, dates, screen and input</b></td></tr>
     <tr><td>1</td><td>Libraries and constants</td></tr>
     <tr><td>2</td><td>Global data (parallel arrays for admins, plans, members, bills, attendance)</td></tr>
     <tr><td>3</td><td>String helpers</td></tr>
     <tr><td>4</td><td>Date and time helpers</td></tr>
     <tr><td>5</td><td>Screen, color and message helpers</td></tr>
     <tr><td>6</td><td>Safe input helpers</td></tr>
+    <tr><td colspan="2"><b>Part 2: Validation, searching and file handling</b></td></tr>
     <tr><td>7</td><td>Validation helpers</td></tr>
     <tr><td>8</td><td>Search and status helpers</td></tr>
     <tr><td>9</td><td>File handling (load and save)</td></tr>
+    <tr><td colspan="2"><b>Part 3: Plans, billing and renewal</b></td></tr>
     <tr><td>10</td><td>Membership plans</td></tr>
     <tr><td>11</td><td>Billing</td></tr>
     <tr><td>12</td><td>Renew / change membership</td></tr>
+    <tr><td colspan="2"><b>Part 4: Attendance and member management</b></td></tr>
     <tr><td>13</td><td>Attendance (check in / check out)</td></tr>
     <tr><td>14</td><td>Member management (admin)</td></tr>
+    <tr><td colspan="2"><b>Part 5: Due dates, dashboard, menus and login</b></td></tr>
     <tr><td>15</td><td>Due dates and alerts</td></tr>
     <tr><td>16</td><td>Dashboard and admin settings</td></tr>
     <tr><td>17</td><td>Admin panel menus</td></tr>
